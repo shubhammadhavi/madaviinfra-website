@@ -315,7 +315,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
   <p class="lead">Share your site location and scope. Our engineering team will call you back with next steps or arrange a site visit.</p>
   <ul class="ctlist">
    <li><svg aria-hidden="true" focusable="false" class="i"><use href="#i-phone"/></svg><div><b>Call</b><br><a href="tel:+919372156520">+91 93721 56520</a> · <a href="tel:+918104861607">+91 81048 61607</a></div></li>
-   <li><svg aria-hidden="true" focusable="false" class="i"><use href="#i-wa"/></svg><div><b>WhatsApp</b><br><a class="wa" href="https://wa.me/919372156520" target="_blank" rel="noopener">Message +91 93721 56520</a> (send drawings or BOQ)</div></li>
+   <li><svg aria-hidden="true" focusable="false" class="i"><use href="#i-wa"/></svg><div><b>WhatsApp</b><br><a class="wa" href="https://wa.me/919372156520" target="_blank" rel="noopener">Message +91 93721 56520</a> <span style="font-size:13.5px;color:var(--mute)">(send drawings or BOQ · handled via our parent company <a href="https://safelineelectricals.com/" target="_blank" rel="noopener" style="color:var(--acc)">Safeline Electricals</a>)</span></div></li>
    <li><svg aria-hidden="true" focusable="false" class="i"><use href="#i-mail"/></svg><div><b>Email</b><br><a href="mailto:info@madaviinfra.com">info@madaviinfra.com</a></div></li>
    <li><svg aria-hidden="true" focusable="false" class="i"><use href="#i-pin"/></svg><div><b>Office</b><br>Plot No. PAP-38, Above Hotel Jaymatadi, Opp. Aditya Birla Company, MIDC Taloja Industrial Area, Navi Mumbai 410208</div></li>
   </ul>
@@ -353,6 +353,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
   <div>
    <h3>Madavi Infra Project Pvt. Ltd.</h3>
    <p style="color:#b8c6d4">Civil, PEB, road, fabrication, and turnkey infrastructure contractor in MIDC Taloja, Navi Mumbai since 1997.</p>
+   <p style="color:#94a3b8;font-size:13.5px;margin:0">Group company of <a href="https://safelineelectricals.com/" target="_blank" rel="noopener" style="color:#e2e8f0;text-decoration:underline">Safeline Electricals</a> (A-Class Govt. licensed electrical contractor, est. 1997).</p>
   </div>
   <div><h3><a href="/services/">Services</a></h3><ul class="sv"><li><a href="/services/warehouse-shed-construction-navi-mumbai/">Warehouse Shed Construction</a></li><li><a href="/services/structural-steel-fabrication-work-peb-shed-fabrication/">Structural Steel &amp; PEB Fabrication</a></li><li><a href="/services/pipeline-fabrication-pipe-suports-suporting-structure/">Pipeline Fabrication &amp; Pipe Supports</a></li><li><a href="/services/plot-development-navi-mumbai/">Plot Development</a></li><li><a href="/services/road-construction-in-navi-mumbai/">Road Construction</a></li><li><a href="/services/driveway-development-paver-block-installation-navi-mumbai/">Driveway &amp; Paver Block</a></li><li><a href="/services/petrolpump-construction-navi-mumbai/">Petrol Pump Construction</a></li><li><a href="/services/building-renovation-navi-mumbai/">Building Renovation &amp; Waterproofing</a></li><li><a href="/services/building-bungalow-swimming-pool-construction-work/">Building, Bungalow &amp; Swimming Pool</a></li><li><a href="/services/boom-lift-rental/">Boom Lift Rental</a></li></ul></div>
   <div><h3>Company</h3><ul><li><a href="/about-us-infrastructure-developers-navi-mumbai/">About Us</a></li><li><a href="/projects/">Featured Projects</a></li><li><a href="/statuary/">Statutory &amp; Credentials</a></li><li><a href="/madavi-infra-blog/">Blog &amp; Guides</a></li><li><a href="/calculators/">Free Calculators</a></li><li><a href="/careers/">Careers</a></li><li><a href="/contact-us/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/terms-and-conditions/">Terms &amp; Conditions</a></li></ul></div><div><h3>Contact</h3>
@@ -365,7 +366,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
   </div>
  </div>
  <div class="wrap copy">
-  <span>© <span id="yr"></span> Madavi Infra Project Pvt. Ltd. All rights reserved.</span>
+  <span>© <span id="yr"></span> Madavi Infra Project Pvt. Ltd. · A <a href="https://safelineelectricals.com/" target="_blank" rel="noopener" style="color:#cbd5e1">Safeline Electricals</a> group company.</span>
   <span>MIDC Taloja, Navi Mumbai 410208, Maharashtra</span>
  </div>
 </footer>
