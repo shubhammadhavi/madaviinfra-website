@@ -46,6 +46,8 @@ p{margin:0 0 1em}a{color:inherit;transition:color .2s}
 select,summary,label{cursor:pointer}input,textarea{cursor:text}
 .btn[disabled]{opacity:.6;cursor:wait}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:50;background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;font:600 14px Inter,sans-serif;text-decoration:none}
+.skip:focus{left:12px}
 svg.i{width:20px;height:20px;flex:none}
 
 /* top bar + frosted header */
@@ -188,7 +190,7 @@ footer h3 a{display:inline-block;min-height:24px;text-decoration:none;color:#fff
 footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
 footer li a{display:inline-block;min-height:24px;line-height:24px;text-decoration:none;color:#94a3b8}footer li a:hover{color:#fff;text-decoration:underline}
 footer .sv{columns:2;column-gap:22px}footer .sv li{break-inside:avoid}
-footer .copy{margin-top:38px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#64748b;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer .copy{margin-top:38px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#94a3b8;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .mbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 12px;gap:8px;box-shadow:0 -6px 20px rgba(11,22,34,.1)}
 .mbar a{flex:1;min-height:44px;font-size:14px;padding:0 8px}
 @media(max-width:760px){.mbar{display:flex}body{padding-bottom:68px}}
@@ -255,6 +257,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to main content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -403,7 +406,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
    <button class="btn btn-red" type="submit" style="width:100%">Send enquiry</button>
    <p style="font-size:13.5px;color:var(--mute);margin:10px 0 0">Have drawings or a BOQ? You can attach it on WhatsApp after sending. See our <a href="/privacy-policy/" style="color:var(--red)">privacy policy</a>.</p>
   </div>
-  <div class="done" id="done">
+  <div class="done" id="done" role="status" aria-live="polite">
    <h3>Thank you – we've received your enquiry.</h3>
    <p>Our engineering team will call you back. For a faster response, also send it on WhatsApp or call us.</p>
    <p><a class="btn btn-red" id="send" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false" class="i"><use href="#i-wa"/></svg>Send on WhatsApp</a>
@@ -466,7 +469,7 @@ nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove
 if($('f')){$('f').addEventListener('submit',ev=>{
  ev.preventDefault();
  const v=k=>$(k)?$(k).value.trim():'';
- const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.']];
+ const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.'],['boq',$('boq')&&$('boq').files&&$('boq').files[0]&&$('boq').files[0].size>5*1024*1024,'File must be 5 MB or smaller.']];
  let first=null;
  for(const [id,bad,msg] of chk){const el=$(id);el.removeAttribute('aria-invalid');const old=$(id+'-e');if(old)old.remove();
   if(bad){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',id+'-e');el.insertAdjacentHTML('afterend',`<span class="ferr" id="${id}-e">${msg}</span>`);first=first||el;}}

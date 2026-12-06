@@ -34,6 +34,8 @@ p{margin:0 0 1em}a{color:inherit;transition:color .2s}
 select,summary,label{cursor:pointer}input,textarea{cursor:text}
 .btn[disabled]{opacity:.6;cursor:wait}
 .btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:8px;z-index:50;background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;font:600 14px Inter,sans-serif;text-decoration:none}
+.skip:focus{left:12px}
 svg.i{width:20px;height:20px;flex:none}
 
 /* top bar + frosted header */
@@ -176,7 +178,7 @@ footer h3 a{display:inline-block;min-height:24px;text-decoration:none;color:#fff
 footer ul{list-style:none;padding:0;margin:0}footer li{margin:4px 0}
 footer li a{display:inline-block;min-height:24px;line-height:24px;text-decoration:none;color:#94a3b8}footer li a:hover{color:#fff;text-decoration:underline}
 footer .sv{columns:2;column-gap:22px}footer .sv li{break-inside:avoid}
-footer .copy{margin-top:38px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#64748b;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer .copy{margin-top:38px;padding-top:20px;border-top:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#94a3b8;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .mbar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 12px;gap:8px;box-shadow:0 -6px 20px rgba(11,22,34,.1)}
 .mbar a{flex:1;min-height:44px;font-size:14px;padding:0 8px}
 @media(max-width:760px){.mbar{display:flex}body{padding-bottom:68px}}
@@ -394,7 +396,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
    <button class="btn btn-red" type="submit" style="width:100%">Send enquiry</button>
    <p style="font-size:13.5px;color:var(--mute);margin:10px 0 0">Have drawings or a BOQ? You can attach it on WhatsApp after sending.</p>
   </div>
-  <div class="done" id="done">
+  <div class="done" id="done" role="status" aria-live="polite">
    <h3>Thank you – your enquiry is ready.</h3>
    <p>Send it to us on WhatsApp to get the fastest response, or call us directly.</p>
    <p><a class="btn btn-red" id="send" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>Send on WhatsApp</a>

@@ -140,6 +140,7 @@ def head_html(title, meta, canon, ld, depth=0, noindex=False):
 <style>{STYLE}</style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to main content</a>
 {SPRITE}
 """
 
@@ -218,7 +219,7 @@ nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove
 if($('f')){$('f').addEventListener('submit',ev=>{
  ev.preventDefault();
  const v=k=>$(k)?$(k).value.trim():'';
- const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.']];
+ const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.'],['boq',$('boq')&&$('boq').files&&$('boq').files[0]&&$('boq').files[0].size>5*1024*1024,'File must be 5 MB or smaller.']];
  let first=null;
  for(const [id,bad,msg] of chk){const el=$(id);el.removeAttribute('aria-invalid');const old=$(id+'-e');if(old)old.remove();
   if(bad){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',id+'-e');el.insertAdjacentHTML('afterend',`<span class="ferr" id="${id}-e">${msg}</span>`);first=first||el;}}
