@@ -83,6 +83,10 @@ header .hq{white-space:nowrap;min-height:42px;padding:0 18px;font-size:14.5px}
 .badges svg{color:var(--red)}
 .hero figure{margin:0;position:relative}.hero figcaption{font-size:12.5px;color:var(--mute);margin-top:8px}
 .scene{width:100%;height:auto;display:block;border-radius:12px;aspect-ratio:8/5;object-fit:cover;border:1px solid var(--line);box-shadow:var(--sh2)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero .wrap>div{animation:rise .45s cubic-bezier(.22,1,.36,1) both}
+.hero figure{animation:rise .45s cubic-bezier(.22,1,.36,1) .09s both}
+.facts .wrap{animation:rise .45s cubic-bezier(.22,1,.36,1) .17s both}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 
 /* floating KPI credentials bar */
