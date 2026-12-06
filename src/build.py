@@ -296,7 +296,7 @@ def write_page(slug, content):
 def home_page():
     body = cut("<main", "</main>")
     gphoto = {
-        "Industrial & PEB": "stock/site-work",
+        "Industrial & PEB": "site-work",
         "Civil & Road Works": "stock/concrete-work",
         "Commercial & Turnkey": "stock/site-survey",
         "Equipment Hire": "boom-lift",
