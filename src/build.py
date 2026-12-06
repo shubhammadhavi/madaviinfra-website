@@ -1,0 +1,707 @@
+"""Builds the Madavi Infra Project Pvt. Ltd. site.
+   python3 build.py preview  -> ../preview/ (local .html files)
+   python3 build.py deploy   -> ../site/    (.php directory URLs matching live madaviinfra.com)"""
+import sys, os, re, json, shutil, html
+from datetime import date
+
+sys.path.insert(0, os.path.dirname(__file__))
+from services import S, LOC, GROUPS
+import pages as PG
+import calcs as CL
+
+MODE = sys.argv[1] if len(sys.argv) > 1 else "preview"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site" if MODE == "deploy" else "preview")
+SITE = "https://madaviinfra.com/"
+esc = html.escape
+src = open(os.path.join(os.path.dirname(__file__), "src_index.html"), encoding="utf-8").read()
+
+
+def cut(start, end, s=src):
+    i = s.index(start)
+    j = s.index(end, i) + len(end)
+    return s[i:j]
+
+
+def url_for(slug, depth=0):
+    if MODE == "deploy":
+        return "/" if not slug else f"/{slug.strip('/')}/"
+    base = "../" * depth
+    return f"{base}index.html" if not slug else f"{base}{slug.strip('/')}/index.html"
+
+
+def asset_prefix(depth=0):
+    return "/" if MODE == "deploy" else ("../" * depth)
+
+
+def fill(txt, depth=0):
+    return re.sub(r"\{u:([^}]+)\}", lambda m: url_for(m.group(1), depth), txt)
+
+
+STYLE = cut("<style>", "</style>")[len("<style>"):-len("</style>")]
+SPRITE = cut('<svg width="0"', "</svg>")
+TOPBAR = cut('<div class="top">', "</div></div>")
+HEADER = cut("<header>", "</header>")
+CONTACT = cut('<section class="band ct" id="contact">', "</section>")
+FOOTER = cut("<footer>", "</footer>")
+MBAR = cut('<div class="mbar">', "</div>")
+STEPS = cut('<ol class="steps">', "</ol>")
+
+OPTS = [s["name"] for s in S] + ["Company profile / vendor registration", "Other"]
+SELECT = '<option value="">Select a service</option>' + "".join(f"<option>{esc(o)}</option>" for o in OPTS)
+CONTACT = CONTACT.replace('<select id="s" required></select>', f'<select id="s" required>{SELECT}</select>')
+HONEYPOT = '<input id="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">'
+CONTACT = CONTACT.replace('<div id="fields">', '<div id="fields">' + HONEYPOT)
+EXTRA_FIELDS = (
+    '<div class="row"><label>Approx. area / scope<input id="k" placeholder="e.g. 10,000 sq.ft. or 500 m"></label>'
+    '<label>Needed by<select id="t"><option value="">Select</option><option>Immediately</option><option>Within 1 month</option><option>1–3 months</option><option>Just planning</option></select></label></div>'
+    '<label>How did you hear about us?<select id="h"><option value="">Select</option><option>Google search</option><option>Google Maps</option><option>Referral</option><option>Existing client</option><option>Other</option></select></label>'
+)
+CONTACT = CONTACT.replace('<label>Requirement<textarea', EXTRA_FIELDS + '<label>Requirement<textarea')
+CONTACT = CONTACT.replace(
+    'You can attach it on WhatsApp after sending.</p>',
+    'You can attach it on WhatsApp after sending. See our <a href="{u:privacy-policy}" style="color:var(--red)">privacy policy</a>.</p>',
+)
+
+if MODE == "deploy":
+    CONTACT = (
+        CONTACT.replace("Thank you – your enquiry is ready.", "Thank you – we've received your enquiry.")
+        .replace("Send it to us on WhatsApp to get the fastest response, or call us directly.",
+                 "Our engineering team will call you back. For a faster response, also send it on WhatsApp or call us.")
+    )
+
+COMPANY_LINKS = [
+    ("About Us", "about-us-infrastructure-developers-navi-mumbai"),
+    ("Featured Projects", "projects"),
+    ("Statutory & Credentials", "statuary"),
+    ("Blog & Guides", "madavi-infra-blog"),
+    ("Free Calculators", "calculators"),
+    ("Careers", "careers"),
+    ("Contact Us", "contact-us"),
+    ("Privacy Policy", "privacy-policy"),
+    ("Terms & Conditions", "terms-and-conditions"),
+]
+
+BIZ = {
+    "@type": "GeneralContractor",
+    "@id": SITE + "#business",
+    "name": "Madavi Infra Project Pvt. Ltd.",
+    "alternateName": "Madavi Infra",
+    "url": SITE,
+    "logo": SITE + "img/logo-header.png",
+    "image": SITE + "img/logo-header.png",
+    "telephone": "+91-9372156520",
+    "email": "info@madaviinfra.com",
+    "foundingDate": "1997",
+    "founder": {"@type": "Person", "name": "Harish Madavi"},
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Plot No. PAP-38, Above Hotel Jaymatadi, Opp. Aditya Birla Company, MIDC Taloja Industrial Area",
+        "addressLocality": "Navi Mumbai",
+        "addressRegion": "Maharashtra",
+        "postalCode": "410208",
+        "addressCountry": "IN",
+    },
+    "geo": {"@type": "GeoCoordinates", "latitude": 19.0558691, "longitude": 73.1055177},
+    "areaServed": ["Navi Mumbai", "Thane", "Raigad", "Mumbai", "Maharashtra"],
+}
+
+GA4 = ""
+if PG.GA4_ID and MODE == "deploy":
+    GA4 = (
+        f'\n<script async src="https://www.googletagmanager.com/gtag/js?id={PG.GA4_ID}"></script>'
+        f"\n<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{PG.GA4_ID}');</script>"
+    )
+GSC = f'\n<meta name="google-site-verification" content="{PG.GSC_VERIFY}">' if PG.GSC_VERIFY else ""
+
+
+def head_html(title, meta, canon, ld, depth=0, noindex=False):
+    px = asset_prefix(depth)
+    robots = "noindex, follow" if noindex else "index, follow"
+    return f"""<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(meta)}">
+<link rel="canonical" href="{canon}">
+<meta name="robots" content="{robots}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Madavi Infra">
+<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(meta)}">
+<meta property="og:url" content="{canon}"><meta property="og:image" content="{SITE}img/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">{GSC}{GA4}
+<meta name="geo.region" content="IN-MH"><meta name="geo.placename" content="Navi Mumbai">
+<link rel="icon" href="{px}img/emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">{json.dumps({"@context":"https://schema.org","@graph":ld}, ensure_ascii=False)}</script>
+<style>{STYLE}</style>
+</head>
+<body>
+{SPRITE}
+"""
+
+
+def services_menu(depth):
+    cols = "".join(
+        f'<div><p class="ddh">{esc(g)}</p><ul>'
+        + "".join(f'<li><a href="{url_for("services/" + x["slug"], depth)}">{esc(x["name"])}</a></li>' for x in S if x["group"] == g)
+        + "</ul></div>"
+        for g in GROUPS
+    )
+    return (
+        '<div class="dd"><button type="button" class="ddb" id="ddb" aria-expanded="false" aria-controls="ddp">Services'
+        '<svg class="chev" viewBox="0 0 24 24" width="16" height="16"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>'
+        f'<div class="ddp" id="ddp" hidden><div class="ddg">{cols}</div><a class="ddall" href="{url_for("services", depth)}">View all 10 services →</a></div></div>'
+    )
+
+
+NAV_RE = re.compile(r'<nav id="nav"></nav>')
+
+
+def tophead(home, depth=0):
+    px = asset_prefix(depth)
+    nav = (
+        '<nav id="nav">'
+        + services_menu(depth)
+        + f'<a href="{url_for("projects", depth)}">Projects</a>'
+        + f'<a href="{url_for("about-us-infrastructure-developers-navi-mumbai", depth)}">About</a>'
+        + f'<a href="{url_for("madavi-infra-blog", depth)}">Blog</a>'
+        + f'<a href="{url_for("calculators", depth)}">Calculators</a>'
+        + f'<a href="{url_for("careers", depth)}">Careers</a>'
+        + f'<a href="{url_for("contact-us", depth)}">Contact</a></nav>'
+    )
+    h = TOPBAR + "\n" + NAV_RE.sub(nav, HEADER).replace('src="img/logo-header.png"', f'src="{px}img/logo-header.png"')
+    if not home:
+        h = h.replace('href="#top"', f'href="{url_for("", depth)}"')
+    return h
+
+
+def footer_html(depth=0):
+    sv = "".join(f'<li><a href="{url_for("services/" + s["slug"], depth)}">{esc(s["name"])}</a></li>' for s in S)
+    co = "".join(f'<li><a href="{url_for(sl, depth)}">{esc(t)}</a></li>' for t, sl in COMPANY_LINKS)
+    f = FOOTER.replace('<ul id="fsv"></ul>', f'<ul class="sv">{sv}</ul>')
+    f = f.replace('<div><h3>Services</h3>', f'<div><h3><a href="{url_for("services", depth)}">Services</a></h3>')
+    f = f.replace('<div><h3>Contact</h3>', f'<div><h3>Company</h3><ul>{co}</ul></div><div><h3>Contact</h3>', 1)
+    return f
+
+
+def script_html(depth=0):
+    px = asset_prefix(depth)
+    return """<script>
+{
+const $=id=>document.getElementById(id);
+const WA='919372156520',DEPLOY=%s,SEND='%ssend.php';
+for(const a of document.querySelectorAll('a.wa'))a.href=`https://wa.me/${WA}?text=${encodeURIComponent(a.dataset.wa||'Hello Madavi Infra, I would like a quotation for: ')}`;
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('[data-svc]');
+ if(t&&$('s')){
+  if(t.dataset.svc)$('s').value=t.dataset.svc;
+  if(t.tagName==='BUTTON'){ev.preventDefault();$('contact').scrollIntoView();}
+  setTimeout(()=>$('n').focus({preventScroll:true}),400);
+ }
+});
+const track=(e,p)=>{try{window.gtag&&gtag('event',e,p||{});}catch(x){}};window.miTrack=track;
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const h=a.getAttribute('href')||'';
+ if(h.startsWith('tel:'))track('contact_call');else if(h.includes('wa.me'))track('contact_whatsapp');else if(h.startsWith('mailto:'))track('contact_email');});
+const ddb=$('ddb'),ddp=$('ddp');
+if(ddb){const setDD=o=>{ddb.setAttribute('aria-expanded',o);ddp.hidden=!o};
+ ddb.addEventListener('click',()=>setDD(ddp.hidden));
+ document.addEventListener('click',e=>{if(!e.target.closest('.dd'))setDD(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ddp.hidden){setDD(false);ddb.focus()}});
+ ddp.addEventListener('focusout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest('.dd'))setDD(false)});}
+const nav=$('nav'),menu=$('menu');
+menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o)});
+nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove('open');menu.setAttribute('aria-expanded',false)}});
+if($('f')){$('f').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ const v=k=>$(k)?$(k).value.trim():'';
+ const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.']];
+ let first=null;
+ for(const [id,bad,msg] of chk){const el=$(id);el.removeAttribute('aria-invalid');const old=$(id+'-e');if(old)old.remove();
+  if(bad){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',id+'-e');el.insertAdjacentHTML('afterend',`<span class="ferr" id="${id}-e">${msg}</span>`);first=first||el;}}
+ if(first){$('err').textContent='Please correct the highlighted fields.';first.focus();return;}
+ $('err').textContent='';
+ const btn=$('f').querySelector('button[type=submit]');btn.disabled=true;const bt=btn.textContent;btn.textContent='Sending…';
+ const d={name:v('n'),company:v('c'),phone:v('p'),email:v('e'),service:v('s'),site:v('l'),scope:v('k'),timeline:v('t'),source:v('h'),message:v('m'),page:location.pathname,website:$('hp')?$('hp').value:''};
+ const sent=DEPLOY?fetch(SEND,{method:'POST',body:new URLSearchParams(d)}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
+ const msg=['Hello Madavi Infra, new enquiry:','Name: '+d.name,d.company&&'Company: '+d.company,'Phone: '+d.phone,d.email&&'Email: '+d.email,'Service: '+d.service,d.site&&'Site: '+d.site,d.scope&&'Scope: '+d.scope,d.timeline&&'Needed by: '+d.timeline,d.message&&'Requirement: '+d.message].filter(Boolean).join('\\n');
+ $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+ sent.then(res=>{btn.disabled=false;btn.textContent=bt;track('generate_lead',{service:d.service});const h=$('done').querySelector('h3'),pp=$('done').querySelector('p');
+  if(!(res&&res.ok)){h.textContent='We could not email your enquiry';pp.textContent='Please send it to us on WhatsApp below (your details are filled in), or call us directly.';}$('fields').style.display='none';$('done').classList.add('show');$('done').querySelector('h3').setAttribute('tabindex','-1');$('done').querySelector('h3').focus();});
+});
+$('edit').addEventListener('click',()=>{$('fields').style.display='';$('done').classList.remove('show')});}
+$('yr').textContent=new Date().getFullYear();
+}
+</script>""" % ("true" if MODE == "deploy" else "false", px)
+
+
+def faq_html(faq):
+    return "".join(f"<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>" for q, a in faq)
+
+
+def faq_ld(faq):
+    return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}
+
+
+CHECK = '<svg class="i"><use href="#i-check"/></svg>'
+AREAS = """<ul class="areas">
+<li><b>Navi Mumbai</b>Taloja MIDC, Turbhe, Vashi, Kalamboli, Panvel, Dronagiri</li>
+<li><b>Raigad</b>Patalganga, Khopoli, Alibaug, Roha &amp; Mahad industrial belts</li>
+<li><b>Thane</b>Thane district, Ambarnath, Bhiwandi &amp; Dombivli</li>
+<li><b>Maharashtra</b>Mumbai, Pune, Ahmednagar &amp; highway sites depending on scope</li></ul>"""
+
+REG_ROWS = [
+    ("Company", "Madavi Infra Project Pvt. Ltd."),
+    ("Established", "1997 (MIDC Taloja, Navi Mumbai)"),
+    ("Founder & CEO", "Harish Madavi"),
+    ("Projects delivered", "230+ civil, PEB, road & fabrication projects"),
+    ("Key sectors", "Oil & gas depots, MIDC plants, warehouses, petrol pumps"),
+    ("Credentials", "CIN, GSTIN, PWD & vendor documents shared on request"),
+]
+
+
+def reg_table():
+    return "<table>" + "".join(f"<tr><th>{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in REG_ROWS) + "</table>"
+
+
+def polish(h):
+    h = re.sub(r'<svg(?![^>]*aria-hidden)(?![^>]*role="img")', '<svg aria-hidden="true" focusable="false"', h)
+    h = re.sub(r'<thead>.*?</thead>', lambda m: m.group(0).replace("<th>", '<th scope="col">'), h, flags=re.S)
+    h = h.replace("<th>", '<th scope="row">')
+    names = {"n": "name", "c": "company", "p": "phone", "e": "email", "s": "service", "l": "site", "k": "scope", "t": "timeline", "h": "source", "m": "message"}
+    for i, n in names.items():
+        if f'id="{i}"' in h:
+            h = h.replace(f'id="{i}"', f'id="{i}" name="{n}"', 1)
+    h = re.sub(r'<label>((?:(?!</label>).)*?)<(input|select|textarea) id="(\w+)"', r'<label for="\3">\1<\2 id="\3"', h, flags=re.S)
+    for i in ("n", "p", "s"):
+        if f'id="{i}"' in h:
+            h = h.replace(f'id="{i}"', f'id="{i}" aria-required="true"', 1)
+    return h
+
+
+def write_page(slug, content):
+    if not slug:
+        p = os.path.join(OUT, "index." + ("php" if MODE == "deploy" else "html"))
+    elif slug == "404":
+        p = os.path.join(OUT, "404." + ("php" if MODE == "deploy" else "html"))
+    else:
+        d = os.path.join(OUT, *slug.strip("/").split("/"))
+        os.makedirs(d, exist_ok=True)
+        p = os.path.join(d, "index." + ("php" if MODE == "deploy" else "html"))
+    open(p, "w", encoding="utf-8").write(polish(content))
+
+
+def home_page():
+    body = cut("<main", "</main>")
+    gphoto = {
+        "Industrial & PEB": "stock/site-work",
+        "Civil & Road Works": "stock/concrete-work",
+        "Commercial & Turnkey": "stock/site-survey",
+        "Equipment Hire": "boom-lift",
+    }
+    icons = {"Industrial & PEB": "shed", "Civil & Road Works": "road", "Commercial & Turnkey": "build", "Equipment Hire": "lift"}
+    blurbs = {
+        "Industrial & PEB": "Warehouse sheds, structural steel, PEB erection, and industrial pipe racks.",
+        "Civil & Road Works": "MIDC plot development, heavy-duty RCC/bitumen roads, and paver driveways.",
+        "Commercial & Turnkey": "Petrol pump civil works, buildings, bungalows, swimming pools, and waterproofing.",
+        "Equipment Hire": "Truck-mounted boom lift on hire with operator for safe high-reach access.",
+    }
+    cards = []
+    for g in GROUPS:
+        items = "".join(f'<li><a href="{url_for("services/" + s["slug"], 0)}">{esc(s["name"])}</a></li>' for s in S if s["group"] == g)
+        cards.append(
+            f'<article class="svc"><img src="{asset_prefix(0)}img/photos/{gphoto[g]}.webp" alt="Representative photo – {esc(g.lower())}" width="400" height="250" loading="lazy" decoding="async">'
+            f'<div class="ic"><svg><use href="#i-{icons[g]}"/></svg></div><h3>{esc(g)}</h3>'
+            f'<p style="color:var(--mute);font-size:15px">{blurbs[g]}</p><ul>{items}</ul>'
+            f'<button type="button" data-svc="">Request a quote →</button></article>'
+        )
+    body = body.replace('<div class="sgrid" id="sgrid"></div>', '<div class="sgrid">' + "".join(cards) + f'</div><p style="margin-top:24px"><a class="btn btn-line" href="{url_for("services", 0)}">View all 10 services</a></p>')
+
+    proj_cards = "".join(
+        f'<article class="scard"><img src="{asset_prefix(0)}img/photos/{p["photo"]}.webp" alt="{esc(p["name"])}" width="400" height="250" loading="lazy" decoding="async">'
+        f'<div><p class="meta">{esc(p["sector"])} · {esc(p["location"])}</p><h3><a href="{url_for(p["slug"], 0)}">{esc(p["name"])}</a></h3><p>{esc(p["intro"])}</p><span aria-hidden="true">View project →</span></div></article>'
+        for p in PG.PROJECTS
+    )
+    body = body.replace('<div id="projgrid"></div>', f'<div class="scards" style="grid-template-columns:repeat(2,minmax(0,1fr))">{proj_cards}</div><p style="margin-top:22px"><a class="btn btn-line" href="{url_for("projects", 0)}">See all projects</a></p>')
+
+    gov = "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.GOV)
+    pvt = "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.PVT)
+    body = body.replace('<ul class="chips" id="gov"></ul>', f'<ul class="chips">{gov}</ul>')
+    body = body.replace('<ul class="chips" id="pvt"></ul>', f'<ul class="chips">{pvt}</ul>')
+    body = body.replace('<div id="ab_table"></div>', f'<div><h3 style="margin-bottom:12px">Company overview</h3>{reg_table()}</div>')
+
+    f_items = [
+        ("Which areas do you serve?", "We execute projects across Navi Mumbai, Thane, Raigad, Mumbai, and across Maharashtra depending on project scope."),
+        ("Do you handle both civil foundations and PEB steel sheds?", "Yes. We execute plot development, RCC foundations, industrial flooring, and PEB/structural steel erection under one roof."),
+        ("Have you worked on PSU and oil & gas projects?", "Yes. We have delivered fabrication and road construction projects for Indian Oil Corporation Ltd. (Vashi Grease Plant & Ahmednagar Depot) as well as work for MIDC, SAIL, and CWC."),
+        ("Can we rent a boom lift without a full civil contract?", "Yes. Our truck-mounted boom lift is available on daily, weekly, or monthly hire with a trained operator."),
+        ("How do we request a quotation or BOQ estimate?", "Use the enquiry form below, call +91 93721 56520, or WhatsApp us your site location and drawings."),
+    ]
+    body = body.replace('<div id="faq"></div>', faq_html(f_items))
+    body = body.replace(cut('<section class="band ct" id="contact">', "</section>", body), fill(CONTACT, 0))
+    body = body.replace('src="img/', f'src="{asset_prefix(0)}img/')
+    return head_html(PG.HOME_TITLE, PG.HOME_META, SITE, [BIZ, faq_ld(f_items)], 0) + tophead(True, 0) + body + "\n" + footer_html(0) + "\n" + MBAR + "\n" + script_html(0) + "\n</body>\n</html>\n"
+
+
+def simple_page(slug, title, meta, h1, intro, body, extra_js="", contact=True, crumb="", ld_extra=None, noindex=False, mid=None):
+    depth = 0 if slug in ("", "404") else len(slug.strip("/").split("/"))
+    canon = SITE + ("" if not slug else slug.strip("/") + "/")
+    items = [{"@type": "ListItem", "position": 1, "name": "Home", "item": SITE}]
+    if mid:
+        items.append({"@type": "ListItem", "position": 2, "name": mid[0], "item": SITE + mid[1].strip("/") + "/"})
+    items.append({"@type": "ListItem", "position": len(items) + 1, "name": crumb or h1, "item": canon})
+    ld = [BIZ, {"@type": "BreadcrumbList", "itemListElement": items}] + (ld_extra or [])
+    mid_html = f'<a href="{url_for(mid[1], depth)}">{esc(mid[0])}</a> › ' if mid else ""
+    page = (
+        head_html(title, meta, canon, ld, depth, noindex=noindex)
+        + tophead(False, depth)
+        + f"""<main id="top">
+<section class="phero"><div class="wrap" style="grid-template-columns:minmax(0,1fr)">
+ <div><p class="crumb"><a href="{url_for("", depth)}">Home</a> › {mid_html}{esc(crumb or h1)}</p><h1>{esc(h1)}</h1><p>{esc(intro)}</p></div>
+</div></section>
+{fill(body, depth)}
+"""
+        + (fill(CONTACT, depth) if contact else "")
+        + "\n</main>\n"
+        + footer_html(depth)
+        + "\n"
+        + MBAR
+        + "\n"
+        + script_html(depth)
+        + extra_js
+        + "\n</body>\n</html>\n"
+    )
+    if not contact:
+        page = page.replace('href="#contact"', f'href="{url_for("", depth)}#contact"')
+    return page
+
+
+def service_page(s):
+    slug = "services/" + s["slug"]
+    depth = 2
+    canon = SITE + slug + "/"
+    px = asset_prefix(depth)
+    others = "".join(
+        f'<li><a href="{url_for("services/" + o["slug"], depth)}"{" aria-current=page" if o is s else ""}>{esc(o["name"])}</a></li>'
+        for o in S
+    )
+    secs = "".join(f"<h2>{esc(h)}</h2>{fill(b, depth)}" for h, b in s["sections"])
+    ld = [
+        BIZ,
+        {"@type": "Service", "name": s["h1"], "serviceType": s["name"], "description": s["meta"], "provider": {"@id": SITE + "#business"}, "areaServed": ["Navi Mumbai", "Thane", "Raigad"], "url": canon},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": "Services", "item": SITE + "services/"},
+            {"@type": "ListItem", "position": 3, "name": s["name"], "item": canon},
+        ]},
+        faq_ld(s["faq"]),
+    ]
+    name = esc(s["name"])
+    return (
+        head_html(s["title"], s["meta"], canon, ld, depth)
+        + tophead(False, depth)
+        + f"""<main id="top">
+<section class="phero"><div class="wrap">
+ <div>
+  <p class="crumb"><a href="{url_for("", depth)}">Home</a> › <a href="{url_for("services", depth)}">Services</a> › {name}</p>
+  <h1>{esc(s["h1"])}</h1>
+  <p>{esc(s["intro"])}</p>
+  <div class="cta">
+   <a class="btn btn-red" href="#contact" data-svc="{name}"><svg class="i"><use href="#i-quote"/></svg>Request a quote</a>
+   <a class="btn btn-line wa" data-wa="Hello Madavi Infra, I need a quotation for {name}. Site location: " href="https://wa.me/919372156520" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>WhatsApp us</a>
+  </div>
+ </div>
+ <div class="glance"><img src="{px}img/photos/{s["photo"]}.webp" alt="Representative photo – {name.lower()}" width="400" height="250" fetchpriority="high"><p class="cap">Representative image</p><div class="gb"><b>At a glance</b><ul>{"".join(f"<li>{CHECK}<span>{esc(g)}</span></li>" for g in s["glance"])}</ul></div></div>
+</div></section>
+<section class="band"><div class="wrap sv-main">
+ <article>
+  {secs}
+  <h2>Areas we serve – {LOC}</h2>
+  <p>From our office in MIDC Taloja, Navi Mumbai, we execute projects across:</p>
+  {AREAS}
+  <h2>Frequently asked questions</h2>
+  {faq_html(s["faq"])}
+ </article>
+ <aside>
+  <div class="card">
+   <h3>Get a quote for {name}</h3>
+   <p style="color:var(--mute);font-size:15px;margin:0">Share your scope, drawings, or site location.</p>
+   <a class="btn btn-red" href="#contact" data-svc="{name}">Request a quote</a>
+   <a class="btn btn-line" href="tel:+919372156520">Call +91 93721 56520</a>
+  </div>
+  <div class="card"><h3>Our services</h3><ul>{others}</ul></div>
+ </aside>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="wrap"><h2>How a project runs</h2>{STEPS}</div></section>
+{fill(CONTACT, depth)}
+</main>
+{footer_html(depth)}
+{MBAR}
+{script_html(depth)}
+</body>
+</html>
+"""
+    )
+
+
+def band(inner, soft=False):
+    return f'<section class="band"{" style=\"background:var(--soft)\"" if soft else ""}><div class="wrap">{inner}</div></section>'
+
+
+if os.path.exists(OUT):
+    shutil.rmtree(OUT)
+os.makedirs(OUT, exist_ok=True)
+shutil.copytree(os.path.join(os.path.dirname(__file__), "img"), os.path.join(OUT, "img"))
+
+write_page("", home_page())
+for s in S:
+    write_page("services/" + s["slug"], service_page(s))
+
+# Services hub
+def services_hub():
+    out = []
+    for g in GROUPS:
+        cards = "".join(
+            f'<article class="scard"><img src="{asset_prefix(1)}img/photos/{x["photo"]}.webp" alt="" width="400" height="250" loading="lazy" decoding="async">'
+            f'<div><h3><a href="{url_for("services/" + x["slug"], 1)}">{esc(x["name"])}</a></h3><p>{esc(x["intro"])}</p><span aria-hidden="true">View details →</span></div></article>'
+            for x in S if x["group"] == g
+        )
+        out.append(f'<section class="sgroup"><h2>{esc(g)}</h2><div class="scards">{cards}</div></section>')
+    return band("".join(out))
+
+
+write_page("services", simple_page(
+    "services",
+    f"Civil, PEB & Industrial Services in {LOC} | Madavi Infra",
+    f"All 10 services of Madavi Infra Project Pvt. Ltd. in {LOC}: warehouse sheds, PEB fabrication, road construction, plot development, petrol pumps, renovations, and boom lift rental.",
+    "Our services",
+    f"Civil, structural steel, road, and turnkey infrastructure services across {LOC}.",
+    services_hub(),
+    crumb="Services",
+))
+
+# Projects hub + 2 project pages
+proj_hub = band(
+    '<div class="scards" style="grid-template-columns:repeat(2,minmax(0,1fr))">'
+    + "".join(
+        f'<article class="scard"><img src="{asset_prefix(1)}img/photos/{p["photo"]}.webp" alt="{esc(p["name"])}" width="400" height="250" loading="lazy" decoding="async">'
+        f'<div><p class="meta">{esc(p["sector"])} · {esc(p["location"])}</p><h3><a href="{url_for(p["slug"], 1)}">{esc(p["name"])}</a></h3><p>{esc(p["intro"])}</p><span aria-hidden="true">View project →</span></div></article>'
+        for p in PG.PROJECTS
+    )
+    + "</div>"
+)
+write_page("projects", simple_page(
+    "projects",
+    "Featured Projects | Madavi Infra Project Pvt. Ltd.",
+    "Selected industrial fabrication and road construction projects executed by Madavi Infra for Indian Oil Corporation Ltd. and industrial clients.",
+    "Featured projects",
+    "Industrial fabrication and infrastructure projects delivered across Maharashtra.",
+    proj_hub,
+    crumb="Projects",
+))
+
+for p in PG.PROJECTS:
+    p_body = band(
+        f'<div class="ab"><div class="prose"><h2 style="margin-top:0">Project scope</h2><ul>'
+        + "".join(f"<li>{esc(x)}</li>" for x in p["scope"])
+        + f'</ul><p><a href="{url_for(p["related"], 2)}" style="color:var(--red)">Explore related service →</a></p></div>'
+        + f'<div><table><tr><th>Client</th><td>{esc(p["client"])}</td></tr><tr><th>Sector</th><td>{esc(p["sector"])}</td></tr><tr><th>Location</th><td>{esc(p["location"])}</td></tr></table></div></div>'
+    )
+    write_page(p["slug"], simple_page(p["slug"], p["title"], p["meta"], p["name"], p["intro"], p_body, crumb=p["name"], mid=("Projects", "projects")))
+
+# Calculators
+calc_hub = band(
+    '<div class="scards">'
+    + "".join(
+        f'<article class="scard"><div><h3><a href="{url_for(sl, 1)}">{esc(t)}</a></h3><p>{esc(d)}</p><span aria-hidden="true">Open →</span></div></article>'
+        for sl, t, d in CL.CALC_HUB
+    )
+    + '</div><p class="meta" style="margin-top:20px">Free planning estimates. Our engineering team confirms every figure after a site survey.</p>'
+)
+write_page("calculators", simple_page(
+    "calculators",
+    "Free Civil & PEB Calculators | Madavi Infra",
+    "Free planning calculators from Madavi Infra: PEB & warehouse shed estimator, paver block & driveway area calculator, and boom lift height selector.",
+    "Free planning calculators",
+    "Quick estimation tools for industrial sheds, paving works, and boom lift access.",
+    calc_hub,
+    crumb="Calculators",
+))
+write_page("peb-shed-calculator", simple_page(
+    "peb-shed-calculator",
+    "PEB & Warehouse Shed Estimator | Madavi Infra",
+    "Free PEB and industrial warehouse shed calculator: estimate floor area, approximate structural steel tonnage, and bay count.",
+    "PEB & warehouse shed estimator",
+    "Estimate shed area, approximate steel tonnage, and bay spacing for your industrial warehouse.",
+    CL.PEB_BODY,
+    CL.PEB_JS,
+    crumb="PEB shed calculator",
+    mid=("Calculators", "calculators"),
+))
+write_page("paver-area-calculator", simple_page(
+    "paver-area-calculator",
+    "Paver Block & Driveway Area Calculator | Madavi Infra",
+    "Free interlocking paver block calculator: estimate area, recommended thickness (60/80/100 mm), and approximate block quantity.",
+    "Paver block & driveway area estimator",
+    "Calculate paved area, recommended heavy-duty block thickness, and approximate block count.",
+    CL.PAVER_BODY,
+    CL.PAVER_JS,
+    crumb="Paver calculator",
+    mid=("Calculators", "calculators"),
+))
+write_page("boom-lift-selector", simple_page(
+    "boom-lift-selector",
+    "Boom Lift Height & Reach Selector | Madavi Infra",
+    "Check whether our 13 m truck-mounted boom lift fits your working height and horizontal outreach requirements.",
+    "Boom lift height & reach selector",
+    "Check your working height and outreach before booking a truck-mounted boom lift.",
+    CL.BOOM_BODY,
+    CL.BOOM_JS,
+    crumb="Boom lift selector",
+    mid=("Calculators", "calculators"),
+))
+
+# About, Statutory, Careers, Contact, Blog, Legal, 404
+about_body = band(
+    f'<div class="ab"><div class="prose"><h2 style="margin-top:0">Our story</h2>'
+    f'<p>Madavi Infra Project Pvt. Ltd. was established in 1997 in the MIDC Taloja Industrial Area, Navi Mumbai, by Harish Madavi. Over 25+ years we have delivered 230+ civil, structural steel, road, and turnkey projects for PSUs, government bodies, and private industry.</p>'
+    f'<div class="dir"><span class="mono">HM</span><div><b>Harish Madavi</b><span>Founder &amp; CEO</span></div></div>'
+    f'<h2>What we execute</h2><p>PEB &amp; warehouse sheds, structural steel and pipeline fabrication, MIDC plot development, RCC/bitumen roads, paver driveways, petrol pump civil works, building renovations, and boom lift rental.</p></div>'
+    f'<div><h3>Company profile</h3>{reg_table()}<p style="margin-top:16px"><a class="btn btn-red" href="#contact" data-svc="Company profile / vendor registration">Request company profile</a></p></div></div>'
+)
+write_page("about-us-infrastructure-developers-navi-mumbai", simple_page(
+    "about-us-infrastructure-developers-navi-mumbai",
+    "About Madavi Infra Project Pvt. Ltd. – Civil Contractor since 1997",
+    "About Madavi Infra Project Pvt. Ltd., MIDC Taloja, Navi Mumbai: founded in 1997 by Harish Madavi, 230+ projects across civil, PEB, roads, and fabrication.",
+    "About Madavi Infra Project Pvt. Ltd.",
+    "Industrial civil, PEB, road, and turnkey infrastructure contractor established in 1997 in MIDC Taloja, Navi Mumbai.",
+    about_body,
+    crumb="About us",
+))
+
+stat_body = band(
+    f'<div class="ab"><div>{reg_table()}</div><div class="prose"><h2 style="margin-top:0">Vendor registration &amp; compliance</h2>'
+    f'<p>Copies of company incorporation, GST registration, and statutory compliance documents are available on request for PSU, corporate, and tender vendor empanelment.</p>'
+    f'<p><a class="btn btn-red" href="#contact" data-svc="Company profile / vendor registration">Request documents</a></p></div></div>'
+)
+write_page("statuary", simple_page(
+    "statuary",
+    "Statutory Details & Credentials | Madavi Infra",
+    "Statutory details and vendor registration information for Madavi Infra Project Pvt. Ltd., MIDC Taloja, Navi Mumbai.",
+    "Statutory details & credentials",
+    "Company registration and vendor empanelment details for tenders and corporate procurement.",
+    stat_body,
+    crumb="Statutory details",
+    mid=("About us", "about-us-infrastructure-developers-navi-mumbai"),
+))
+
+careers_body = band(
+    '<div class="ab"><div class="prose"><h2 style="margin-top:0">Work on industrial &amp; civil sites</h2>'
+    '<p>We hire site engineers, supervisors, welders/fitters, boom lift operators, and office staff for projects across Navi Mumbai, Thane, and Raigad.</p>'
+    '<h2>Typical roles</h2><ul><li>Site Civil Engineer / Supervisor</li><li>Structural Welder / Fitter</li><li>Boom Lift Operator</li><li>Office &amp; Tender Coordination</li></ul></div>'
+    '<div class="card2"><h2 style="margin-top:0">Apply now</h2><p>Send your CV or experience summary on WhatsApp or email:</p>'
+    '<p><a class="btn btn-red wa" data-wa="Hello Madavi Infra, I want to apply for a job. Name: , Role: , Experience: " href="https://wa.me/919372156520" target="_blank" rel="noopener">Apply on WhatsApp</a></p>'
+    '<p><a class="btn btn-line" href="mailto:info@madaviinfra.com?subject=Job%20application">Email info@madaviinfra.com</a></p></div></div>'
+)
+write_page("careers", simple_page(
+    "careers",
+    "Careers – Civil & Fabrication Jobs in Navi Mumbai | Madavi Infra",
+    "Careers at Madavi Infra Project Pvt. Ltd., MIDC Taloja, Navi Mumbai: site engineers, welders, fitters, and operators.",
+    "Careers at Madavi Infra",
+    "Join our civil, fabrication, and site execution teams across Navi Mumbai, Thane, and Raigad.",
+    careers_body,
+    contact=False,
+    crumb="Careers",
+))
+
+contact_body = band(
+    '<div class="g3">'
+    '<div class="card2"><h2>Call us</h2><p><a href="tel:+919372156520">+91 93721 56520</a><br><a href="tel:+918104861607">+91 81048 61607</a></p></div>'
+    '<div class="card2"><h2>WhatsApp</h2><p><a class="wa" href="https://wa.me/919372156520" target="_blank" rel="noopener">Message +91 93721 56520</a><br><span class="meta">Send your BOQ or drawings here</span></p></div>'
+    '<div class="card2"><h2>Email</h2><p><a href="mailto:info@madaviinfra.com">info@madaviinfra.com</a></p></div>'
+    '</div><div class="card2" style="margin-top:18px"><h2>Office</h2><p>Plot No. PAP-38, Above Hotel Jaymatadi, Opp. Aditya Birla Company, MIDC Taloja Industrial Area, Navi Mumbai 410208, Maharashtra</p></div>'
+)
+write_page("contact-us", simple_page(
+    "contact-us",
+    "Contact Madavi Infra – Civil Contractor in MIDC Taloja, Navi Mumbai",
+    "Contact Madavi Infra Project Pvt. Ltd., MIDC Taloja, Navi Mumbai: +91 93721 56520, +91 81048 61607, info@madaviinfra.com.",
+    "Contact us",
+    "Call, WhatsApp, or send your project requirement through the form below.",
+    contact_body,
+    crumb="Contact us",
+))
+
+blog_hub = band(
+    '<div class="scards">'
+    + "".join(
+        f'<article class="scard"><div><p class="meta">Guide · {b["minutes"]} min read</p><h3><a href="{url_for(b["slug"], 1)}">{esc(b["h1"])}</a></h3><p>{esc(b["short"])}</p><span aria-hidden="true">Read article →</span></div></article>'
+        for b in PG.BLOGS
+    )
+    + "</div>"
+)
+write_page("madavi-infra-blog", simple_page(
+    "madavi-infra-blog",
+    "Infrastructure & Construction Guides | Madavi Infra Blog",
+    "Practical articles on PEB warehouse sheds, plot development, industrial civil contracting, and boom lift usage in Navi Mumbai.",
+    "Madavi Infra Blog & Guides",
+    "Practical guidance for industrial owners and project engineers in Navi Mumbai and Maharashtra.",
+    blog_hub,
+    crumb="Blog",
+))
+
+for b in PG.BLOGS:
+    secs = "".join(f"<h2>{esc(h)}</h2>{fill(t, 1)}" for h, t in b["sections"])
+    b_body = band(
+        f'<article class="prose"><p class="meta">By Madavi Infra · Updated {PG.UPDATED} · {b["minutes"]} min read</p>{secs}'
+        f'<div class="ctabox"><h2>Planning a project?</h2><p>Talk to our engineering team about your site scope and BOQ.</p><a class="btn btn-red" href="#contact">Request a quote</a></div></article>'
+    )
+    art = {"@type": "Article", "headline": b["h1"], "description": b["meta"], "author": {"@id": SITE + "#business"}, "publisher": {"@id": SITE + "#business"}, "dateModified": str(date.today()), "mainEntityOfPage": SITE + b["slug"] + "/", "image": SITE + "img/og-image.jpg"}
+    write_page(b["slug"], simple_page(b["slug"], b["title"], b["meta"], b["h1"], b["short"], b_body, crumb=b["h1"], ld_extra=[art], mid=("Blog", "madavi-infra-blog")))
+
+privacy_body = band(
+    f'<article class="prose"><p class="meta">Last updated: {PG.UPDATED}</p>'
+    '<p>Madavi Infra Project Pvt. Ltd. (Plot No. PAP-38, MIDC Taloja Industrial Area, Navi Mumbai 410208) uses details submitted via our enquiry form, WhatsApp, phone, or email solely to respond to your project enquiry, prepare quotations, and evaluate job applications.</p>'
+    '<p>We do not sell personal data. You may request access, correction, or deletion under the Digital Personal Data Protection Act, 2023 by emailing <a href="mailto:info@madaviinfra.com">info@madaviinfra.com</a>.</p></article>'
+)
+write_page("privacy-policy", simple_page("privacy-policy", "Privacy Policy | Madavi Infra", "How Madavi Infra Project Pvt. Ltd. handles enquiry and website data.", "Privacy policy", "How we handle information shared with us.", privacy_body, contact=False, crumb="Privacy policy"))
+
+terms_body = band(
+    f'<article class="prose"><p class="meta">Last updated: {PG.UPDATED}</p>'
+    '<p>Information and calculator outputs on madaviinfra.com are provided for general planning guidance. Final project specifications, structural designs, and pricing are governed by signed quotations and work orders issued by Madavi Infra Project Pvt. Ltd.</p></article>'
+)
+write_page("terms-and-conditions", simple_page("terms-and-conditions", "Terms & Conditions | Madavi Infra", "Terms and conditions for using madaviinfra.com.", "Terms & conditions", "General terms for using this website and planning tools.", terms_body, contact=False, crumb="Terms & conditions"))
+
+notfound_body = band(
+    '<div class="prose"><p>The page may have moved or the URL may be mistyped. Try one of these links:</p>'
+    '<ul><li><a href="{u:}">Home</a></li><li><a href="{u:services}">All services</a></li><li><a href="{u:calculators}">Free calculators</a></li><li><a href="{u:contact-us}">Contact us</a></li></ul></div>'
+)
+write_page("404", simple_page("404", "Page not found | Madavi Infra", "The page you are looking for could not be found.", "Page not found", "Sorry, we couldn't find that page.", notfound_body, contact=False, crumb="Page not found", noindex=True))
+
+if MODE == "deploy":
+    urls = (
+        [SITE]
+        + [SITE + "services/" + s["slug"] + "/" for s in S]
+        + [SITE + p["slug"] + "/" for p in PG.PROJECTS]
+        + [SITE + b["slug"] + "/" for b in PG.BLOGS]
+        + [SITE + x + "/" for x in ["services", "projects", "calculators", "peb-shed-calculator", "paver-area-calculator", "boom-lift-selector", "about-us-infrastructure-developers-navi-mumbai", "statuary", "careers", "contact-us", "madavi-infra-blog", "privacy-policy", "terms-and-conditions"]]
+    )
+    open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "".join(f"  <url><loc>{u}</loc><lastmod>{date.today()}</lastmod></url>\n" for u in urls)
+        + "</urlset>\n"
+    )
+    open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
+    rules = "".join(f"RedirectMatch 301 ^/{re.escape(a)}$ {SITE}{b}\n" for a, b in PG.OLD_REDIRECTS.items())
+    open(os.path.join(OUT, ".htaccess"), "w", encoding="utf-8").write(
+        "# Madavi Infra – HTTPS, non-www, 404, and legacy /extra/*.php 301 redirects\n"
+        "RewriteEngine On\n"
+        "RewriteCond %{HTTPS} off [OR]\nRewriteCond %{HTTP_HOST} ^www\\. [NC]\nRewriteRule ^(.*)$ https://madaviinfra.com/$1 [L,R=301]\n"
+        "ErrorDocument 404 /404.php\n"
+        "RewriteCond %{THE_REQUEST} \\s/index\\.php[\\s?] [NC]\nRewriteRule ^index\\.php$ https://madaviinfra.com/ [L,R=301]\n\n"
+        + rules
+    )
+    shutil.copy(os.path.join(os.path.dirname(__file__), "send.php"), OUT)
+
+print(f"Built {MODE} into {OUT}")
