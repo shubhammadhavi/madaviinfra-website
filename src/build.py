@@ -1,6 +1,7 @@
 """Builds the Madavi Infra Project Pvt. Ltd. site.
    python3 build.py preview  -> ../preview/ (local .html files)
-   python3 build.py deploy   -> ../site/    (.php directory URLs matching live madaviinfra.com)"""
+   python3 build.py deploy   -> ../site/    (.php directory URLs for Hostinger)
+   python3 build.py ghpages  -> ../dist/    (static .html directory URLs for GitHub Pages)"""
 import sys, os, re, json, shutil, html
 from datetime import date
 
@@ -10,8 +11,13 @@ import pages as PG
 import calcs as CL
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "preview"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site" if MODE == "deploy" else "preview")
+OUT_DIR = {"deploy": "site", "ghpages": "dist", "preview": "preview"}.get(MODE, "preview")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", OUT_DIR)
 SITE = "https://madaviinfra.com/"
+BASE = os.environ.get("SITE_BASE", "/")
+if not BASE.endswith("/"):
+    BASE += "/"
+IS_LIVE = MODE in ("deploy", "ghpages")
 esc = html.escape
 src = open(os.path.join(os.path.dirname(__file__), "src_index.html"), encoding="utf-8").read()
 
@@ -23,14 +29,14 @@ def cut(start, end, s=src):
 
 
 def url_for(slug, depth=0):
-    if MODE == "deploy":
-        return "/" if not slug else f"/{slug.strip('/')}/"
+    if IS_LIVE:
+        return BASE if not slug else f"{BASE}{slug.strip('/')}/"
     base = "../" * depth
     return f"{base}index.html" if not slug else f"{base}{slug.strip('/')}/index.html"
 
 
 def asset_prefix(depth=0):
-    return "/" if MODE == "deploy" else ("../" * depth)
+    return BASE if IS_LIVE else ("../" * depth)
 
 
 def fill(txt, depth=0):
@@ -107,7 +113,7 @@ BIZ = {
 }
 
 GA4 = ""
-if PG.GA4_ID and MODE == "deploy":
+if PG.GA4_ID and IS_LIVE:
     GA4 = (
         f'\n<script async src="https://www.googletagmanager.com/gtag/js?id={PG.GA4_ID}"></script>'
         f"\n<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{PG.GA4_ID}');</script>"
@@ -191,10 +197,11 @@ def footer_html(depth=0):
 
 def script_html(depth=0):
     px = asset_prefix(depth)
+    w3 = json.dumps(PG.WEB3FORMS_KEY) if MODE == "ghpages" else '""'
     return """<script>
 {
 const $=id=>document.getElementById(id);
-const WA='919372156520',DEPLOY=%s,SEND='%ssend.php';
+const WA='919372156520',DEPLOY=%s,W3=%s,SEND='%ssend.php';
 for(const a of document.querySelectorAll('a.wa'))a.href=`https://wa.me/${WA}?text=${encodeURIComponent(a.dataset.wa||'Hello Madavi Infra, I would like a quotation for: ')}`;
 document.addEventListener('click',ev=>{
  const t=ev.target.closest('[data-svc]');
@@ -229,7 +236,7 @@ if($('f')){$('f').addEventListener('submit',ev=>{
  const d={name:v('n'),company:v('c'),phone:v('p'),email:v('e'),service:v('s'),site:v('l'),scope:v('k'),timeline:v('t'),source:v('h'),message:v('m'),page:location.pathname,website:$('hp')?$('hp').value:''};
  const fd=new FormData();for(const [k,val] of Object.entries(d))fd.append(k,val);
  if($('boq')&&$('boq').files&&$('boq').files[0])fd.append('boq',$('boq').files[0]);
- const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
+ const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):(W3?(fd.append('access_key',W3),fd.append('subject','Website enquiry: '+d.service+' – '+d.name),fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}).then(r=>r.json()).then(r=>({ok:!!r.success})).catch(()=>({ok:false}))):Promise.resolve({ok:true}));
  const msg=['Hello Madavi Infra, new enquiry:','Name: '+d.name,d.company&&'Company: '+d.company,'Phone: '+d.phone,d.email&&'Email: '+d.email,'Service: '+d.service,d.site&&'Site: '+d.site,d.scope&&'Scope: '+d.scope,d.timeline&&'Needed by: '+d.timeline,d.message&&'Requirement: '+d.message].filter(Boolean).join('\\n');
  $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
  sent.then(res=>{btn.disabled=false;btn.textContent=bt;track('generate_lead',{service:d.service});const h=$('done').querySelector('h3'),pp=$('done').querySelector('p');
@@ -238,7 +245,7 @@ if($('f')){$('f').addEventListener('submit',ev=>{
 $('edit').addEventListener('click',()=>{$('fields').style.display='';$('done').classList.remove('show')});}
 $('yr').textContent=new Date().getFullYear();
 }
-</script>""" % ("true" if MODE == "deploy" else "false", px)
+</script>""" % ("true" if MODE == "deploy" else "false", w3, px)
 
 
 def faq_html(faq):
@@ -694,7 +701,8 @@ notfound_body = band(
 )
 write_page("404", simple_page("404", "Page not found | Madavi Infra", "The page you are looking for could not be found.", "Page not found", "Sorry, we couldn't find that page.", notfound_body, contact=False, crumb="Page not found", noindex=True))
 
-if MODE == "deploy":
+if IS_LIVE:
+    from datetime import date
     urls = (
         [SITE]
         + [SITE + "services/" + s["slug"] + "/" for s in S]
@@ -708,6 +716,8 @@ if MODE == "deploy":
         + "</urlset>\n"
     )
     open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
+
+if MODE == "deploy":
     rules = "".join(f"RedirectMatch 301 ^/{re.escape(a)}$ {SITE}{b}\n" for a, b in PG.OLD_REDIRECTS.items())
     open(os.path.join(OUT, ".htaccess"), "w", encoding="utf-8").write(
         "# Madavi Infra – HTTPS, non-www, 404, and legacy /extra/*.php 301 redirects\n"
@@ -718,5 +728,9 @@ if MODE == "deploy":
         + rules
     )
     shutil.copy(os.path.join(os.path.dirname(__file__), "send.php"), OUT)
+elif MODE == "ghpages":
+    open(os.path.join(OUT, ".nojekyll"), "w", encoding="utf-8").write("")
+    if PG.GHPAGES_CNAME:
+        open(os.path.join(OUT, "CNAME"), "w", encoding="utf-8").write(PG.GHPAGES_CNAME + "\n")
 
 print(f"Built {MODE} into {OUT}")

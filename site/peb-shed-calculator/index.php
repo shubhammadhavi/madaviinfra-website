@@ -382,7 +382,7 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
 <script>
 {
 const $=id=>document.getElementById(id);
-const WA='919372156520',DEPLOY=true,SEND='/send.php';
+const WA='919372156520',DEPLOY=true,W3="",SEND='/send.php';
 for(const a of document.querySelectorAll('a.wa'))a.href=`https://wa.me/${WA}?text=${encodeURIComponent(a.dataset.wa||'Hello Madavi Infra, I would like a quotation for: ')}`;
 document.addEventListener('click',ev=>{
  const t=ev.target.closest('[data-svc]');
@@ -417,7 +417,7 @@ if($('f')){$('f').addEventListener('submit',ev=>{
  const d={name:v('n'),company:v('c'),phone:v('p'),email:v('e'),service:v('s'),site:v('l'),scope:v('k'),timeline:v('t'),source:v('h'),message:v('m'),page:location.pathname,website:$('hp')?$('hp').value:''};
  const fd=new FormData();for(const [k,val] of Object.entries(d))fd.append(k,val);
  if($('boq')&&$('boq').files&&$('boq').files[0])fd.append('boq',$('boq').files[0]);
- const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
+ const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):(W3?(fd.append('access_key',W3),fd.append('subject','Website enquiry: '+d.service+' – '+d.name),fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}).then(r=>r.json()).then(r=>({ok:!!r.success})).catch(()=>({ok:false}))):Promise.resolve({ok:true}));
  const msg=['Hello Madavi Infra, new enquiry:','Name: '+d.name,d.company&&'Company: '+d.company,'Phone: '+d.phone,d.email&&'Email: '+d.email,'Service: '+d.service,d.site&&'Site: '+d.site,d.scope&&'Scope: '+d.scope,d.timeline&&'Needed by: '+d.timeline,d.message&&'Requirement: '+d.message].filter(Boolean).join('\n');
  $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
  sent.then(res=>{btn.disabled=false;btn.textContent=bt;track('generate_lead',{service:d.service});const h=$('done').querySelector('h3'),pp=$('done').querySelector('p');

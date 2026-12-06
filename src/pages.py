@@ -3,6 +3,10 @@
 
 GA4_ID = "G-7V0QDN7Z2Y"
 GSC_VERIFY = "deklUNIxSPbNVs9vPcevIe-qzNG6Wifm74J-KwSkHc0"
+# Optional for GitHub Pages: Web3Forms access key to email form submissions without PHP.
+WEB3FORMS_KEY = ""
+# Set to "madaviinfra.com" when pointing custom domain DNS to GitHub Pages.
+GHPAGES_CNAME = ""
 
 HOME_TITLE = "Civil Contractor in Navi Mumbai | Construction Company | Madavi Infra"
 HOME_H1 = "Civil Contractor & Construction Company in Navi Mumbai"
