@@ -138,6 +138,58 @@ BLOGS = [
             ("Site supervision & handover", "<p>From excavation and reinforcement checks to cube testing and final site handover, disciplined site management keeps industrial schedules predictable. <a href=\"{u:contact-us}\">Contact our team</a> to discuss your site.</p>"),
         ],
     ),
+    dict(
+        slug="rcc-vs-bitumen-vs-paver-block-industrial-roads",
+        title="RCC Road vs Bitumen Road vs 80mm Paver Blocks for Industrial Yards | Madavi Infra",
+        meta="Compare RCC concrete roads, bitumen asphalt roads, and 80mm/100mm interlocking paver blocks for MIDC factories, container yards, and petrol pumps.",
+        h1="RCC road vs. bitumen road vs. 80mm paver blocks for industrial yards",
+        short="Which pavement lasts longest under heavy trucks, monsoon water, and oil/fuel spills in Navi Mumbai.",
+        minutes=5,
+        sections=[
+            ("1. RCC (Concrete) Roads", "<p>Reinforced cement concrete (M30/M40) rigid pavements handle heavy static wheel loads, turning trailers, and fuel/chemical spills without rutting. Higher initial cost, but lowest 15–20 year maintenance.</p>"),
+            ("2. Bitumen (Asphalt) Roads", "<p>Faster to lay and lower upfront cost for long approach roads, provided the GSB/WBM sub-base and side drainage are properly compacted. Requires periodic resurfacing in heavy-monsoon zones like Taloja and Raigad.</p>"),
+            ("3. Heavy-Duty Interlocking Pavers (80–100 mm)", "<p>Ideal for petrol pump forecourts and utility corridors where underground cables or pipes may need future access—blocks can be lifted and relaid cleanly.</p><p>Estimate your paved area with our <a href=\"{u:paver-area-calculator}\">Paver &amp; Driveway Area Estimator</a> or view <a href=\"{u:services/road-construction-in-navi-mumbai}\">road construction</a>.</p>"),
+        ],
+    ),
+    dict(
+        slug="peb-shed-vs-conventional-steel-structure",
+        title="PEB Shed vs Conventional Steel Structure for Warehouses | Madavi Infra",
+        meta="PEB (Pre-Engineered Building) vs conventional structural steel sheds for factories and warehouses in Navi Mumbai: cost, speed, span, and crane suitability.",
+        h1="PEB shed vs. conventional steel structure: what fits your warehouse?",
+        short="Comparing erection speed, steel tonnage, clear spans, and EOT crane support for MIDC industrial sheds.",
+        minutes=5,
+        sections=[
+            ("1. Speed & Steel Efficiency", "<p>Pre-Engineered Buildings (PEB) use tapered built-up sections optimized for bending moments, typically saving 15–25% structural steel weight and cutting on-site erection time on clear-span warehouses.</p>"),
+            ("2. When Conventional Structural Steel Makes Sense", "<p>For multi-level process plants, heavy EOT cranes, irregular plot shapes, or frequent future pipe/equipment hangers, conventional rolled sections (ISMB/ISMC) offer easier site modification.</p>"),
+            ("3. Estimating Your Shed", "<p>Use our <a href=\"{u:peb-shed-calculator}\">PEB &amp; Warehouse Shed Estimator</a> or explore <a href=\"{u:services/warehouse-shed-construction-navi-mumbai}\">warehouse shed construction</a>.</p>"),
+        ],
+    ),
+    dict(
+        slug="petrol-pump-civil-construction-checklist",
+        title="Civil Construction Checklist for New Petrol Pumps (IOCL / BPCL / HPCL) | Madavi Infra",
+        meta="Key civil works for retail fuel stations: underground tank pits, anti-buoyancy slabs, canopy pedestals, forecourt paving, and oil-water separators.",
+        h1="Civil construction checklist for new petrol pumps",
+        short="From underground tank pits and canopy foundations to 80mm forecourt paving and OWS pits.",
+        minutes=5,
+        sections=[
+            ("1. Underground Storage Tank (UST) Pit & Anti-Buoyancy", "<p>In high water-table areas around Navi Mumbai and coastal Maharashtra, RCC tank pits need proper dewatering, PCC, and dead-weight anti-buoyancy slabs before backfilling with clean river sand.</p>"),
+            ("2. Canopy Pedestals & Dispenser Islands", "<p>Anchor bolts for canopy columns must match exact template coordinates from the canopy vendor before pouring pedestals.</p>"),
+            ("3. Forecourt Paving & Drainage", "<p>Fueling bays require 80–100 mm M40/M50 interlocking pavers or RCC slabs sloped to perimeter drains and an Oil-Water Separator (OWS) pit. See our <a href=\"{u:services/petrolpump-construction-navi-mumbai}\">petrol pump construction service</a>.</p>"),
+        ],
+    ),
+    dict(
+        slug="midc-plot-development-leveling-compound-wall-guide",
+        title="MIDC Plot Development: Leveling, Compound Wall & Drainage Guide | Madavi Infra",
+        meta="Practical checklist for developing raw MIDC industrial plots in Navi Mumbai & Raigad: formation levels, murum compaction, retaining walls, and storm drains.",
+        h1="MIDC plot development: leveling, compound walls & drainage",
+        short="How to prepare an uneven industrial plot for factory construction without future floor settlement.",
+        minutes=4,
+        sections=[
+            ("1. Setting the Formation Level", "<p>Always benchmark plot finished ground level (FGL) above the adjacent MIDC road crown and monsoon storm-drain flood line.</p>"),
+            ("2. Layered Murum Filling & Compaction", "<p>Fill in 200–300 mm layers with watering and vibratory roller passes rather than dumping loose earth at once.</p>"),
+            ("3. Estimate Filling & Boundary Length", "<p>Use our <a href=\"{u:plot-filling-calculator}\">Plot Filling &amp; Compound Wall Estimator</a> or view <a href=\"{u:services/plot-development-navi-mumbai}\">plot development services</a>.</p>"),
+        ],
+    ),
 ]
 
 # Legacy /extra/*.php pages 301-redirected to the canonical new pages so link equity is preserved

@@ -54,7 +54,8 @@ CONTACT = CONTACT.replace('<div id="fields">', '<div id="fields">' + HONEYPOT)
 EXTRA_FIELDS = (
     '<div class="row"><label>Approx. area / scope<input id="k" placeholder="e.g. 10,000 sq.ft. or 500 m"></label>'
     '<label>Needed by<select id="t"><option value="">Select</option><option>Immediately</option><option>Within 1 month</option><option>1–3 months</option><option>Just planning</option></select></label></div>'
-    '<label>How did you hear about us?<select id="h"><option value="">Select</option><option>Google search</option><option>Google Maps</option><option>Referral</option><option>Existing client</option><option>Other</option></select></label>'
+    '<div class="row"><label>How did you hear about us?<select id="h"><option value="">Select</option><option>Google search</option><option>Google Maps</option><option>Referral</option><option>Existing client</option><option>Other</option></select></label>'
+    '<label>Attach BOQ / drawing (optional, max 5 MB)<input id="boq" name="boq" type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv"></label></div>'
 )
 CONTACT = CONTACT.replace('<label>Requirement<textarea', EXTRA_FIELDS + '<label>Requirement<textarea')
 CONTACT = CONTACT.replace(
@@ -225,7 +226,9 @@ if($('f')){$('f').addEventListener('submit',ev=>{
  $('err').textContent='';
  const btn=$('f').querySelector('button[type=submit]');btn.disabled=true;const bt=btn.textContent;btn.textContent='Sending…';
  const d={name:v('n'),company:v('c'),phone:v('p'),email:v('e'),service:v('s'),site:v('l'),scope:v('k'),timeline:v('t'),source:v('h'),message:v('m'),page:location.pathname,website:$('hp')?$('hp').value:''};
- const sent=DEPLOY?fetch(SEND,{method:'POST',body:new URLSearchParams(d)}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
+ const fd=new FormData();for(const [k,val] of Object.entries(d))fd.append(k,val);
+ if($('boq')&&$('boq').files&&$('boq').files[0])fd.append('boq',$('boq').files[0]);
+ const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
  const msg=['Hello Madavi Infra, new enquiry:','Name: '+d.name,d.company&&'Company: '+d.company,'Phone: '+d.phone,d.email&&'Email: '+d.email,'Service: '+d.service,d.site&&'Site: '+d.site,d.scope&&'Scope: '+d.scope,d.timeline&&'Needed by: '+d.timeline,d.message&&'Requirement: '+d.message].filter(Boolean).join('\\n');
  $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
  sent.then(res=>{btn.disabled=false;btn.textContent=bt;track('generate_lead',{service:d.service});const h=$('done').querySelector('h3'),pp=$('done').querySelector('p');
@@ -551,6 +554,17 @@ write_page("paver-area-calculator", simple_page(
     crumb="Paver calculator",
     mid=("Calculators", "calculators"),
 ))
+write_page("plot-filling-calculator", simple_page(
+    "plot-filling-calculator",
+    "Plot Filling & Compound Wall Estimator | Madavi Infra",
+    "Free MIDC plot development calculator: estimate murum/earth filling volume in m³ and brass plus perimeter compound wall length.",
+    "Plot filling & compound wall estimator",
+    "Estimate earthwork filling volume (with compaction) and boundary wall length for industrial plots.",
+    CL.PLOT_BODY,
+    CL.PLOT_JS,
+    crumb="Plot filling calculator",
+    mid=("Calculators", "calculators"),
+))
 write_page("boom-lift-selector", simple_page(
     "boom-lift-selector",
     "Boom Lift Height & Reach Selector | Madavi Infra",
@@ -621,7 +635,7 @@ contact_body = band(
     '<div class="card2"><h2>Call us</h2><p><a href="tel:+919372156520">+91 93721 56520</a><br><a href="tel:+918104861607">+91 81048 61607</a></p></div>'
     '<div class="card2"><h2>WhatsApp</h2><p><a class="wa" href="https://wa.me/919372156520" target="_blank" rel="noopener">Message +91 93721 56520</a><br><span class="meta">Send your BOQ or drawings here</span></p></div>'
     '<div class="card2"><h2>Email</h2><p><a href="mailto:info@madaviinfra.com">info@madaviinfra.com</a></p></div>'
-    '</div><div class="card2" style="margin-top:18px"><h2>Office</h2><p>Plot No. PAP-38, Above Hotel Jaymatadi, Opp. Aditya Birla Company, MIDC Taloja Industrial Area, Navi Mumbai 410208, Maharashtra</p></div>'
+    '</div><div class="card2" style="margin-top:18px"><h2>Office</h2><p>Plot No. PAP-38, Above Hotel Jaymatadi, Opp. Aditya Birla Company, MIDC Taloja Industrial Area, Navi Mumbai 410208, Maharashtra</p><p><a class="btn btn-line" href="https://www.google.com/maps?q=19.0558691,73.1055177" target="_blank" rel="noopener">Open in Google Maps</a></p></div>'
 )
 write_page("contact-us", simple_page(
     "contact-us",
@@ -685,7 +699,7 @@ if MODE == "deploy":
         + [SITE + "services/" + s["slug"] + "/" for s in S]
         + [SITE + p["slug"] + "/" for p in PG.PROJECTS]
         + [SITE + b["slug"] + "/" for b in PG.BLOGS]
-        + [SITE + x + "/" for x in ["services", "projects", "calculators", "peb-shed-calculator", "paver-area-calculator", "boom-lift-selector", "about-us-infrastructure-developers-navi-mumbai", "statuary", "careers", "contact-us", "madavi-infra-blog", "privacy-policy", "terms-and-conditions"]]
+        + [SITE + x + "/" for x in ["services", "projects", "calculators", "peb-shed-calculator", "paver-area-calculator", "plot-filling-calculator", "boom-lift-selector", "about-us-infrastructure-developers-navi-mumbai", "statuary", "careers", "contact-us", "madavi-infra-blog", "privacy-policy", "terms-and-conditions"]]
     )
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

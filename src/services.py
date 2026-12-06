@@ -99,7 +99,7 @@ S = [
         ],
         sections=[
             ("Preparing MIDC & Industrial Plots", "<p>Before factory or warehouse construction starts, uneven or low-lying plots need proper leveling, compaction, and boundary protection. We prepare raw MIDC and private industrial plots ready for building foundations.</p>"),
-            ("Work covered", "<ul><li>Clearing, cutting, and filling to required formation levels</li><li>Layered murum filling and vibratory roller compaction</li><li>RCC / brick / precast compound walls with security gates</li><li>Retaining walls and perimeter storm-water drains</li></ul>"),
+            ("Work covered", "<ul><li>Clearing, cutting, and filling to required formation levels</li><li>Layered murum filling and vibratory roller compaction</li><li>RCC / brick / precast compound walls with security gates</li><li>Retaining walls and perimeter storm-water drains</li></ul><p>Estimate earthwork volume and boundary wall length with our <a href=\"{u:plot-filling-calculator}\">Plot Filling &amp; Compound Wall Estimator</a>.</p>"),
         ],
         faq=[
             ("Do you supply murum and earth filling material?", "Yes, we handle both excavation/cutting on-site and supply, spreading, and compaction of filling material."),

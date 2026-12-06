@@ -335,7 +335,9 @@ if($('f')){$('f').addEventListener('submit',ev=>{
  $('err').textContent='';
  const btn=$('f').querySelector('button[type=submit]');btn.disabled=true;const bt=btn.textContent;btn.textContent='Sending…';
  const d={name:v('n'),company:v('c'),phone:v('p'),email:v('e'),service:v('s'),site:v('l'),scope:v('k'),timeline:v('t'),source:v('h'),message:v('m'),page:location.pathname,website:$('hp')?$('hp').value:''};
- const sent=DEPLOY?fetch(SEND,{method:'POST',body:new URLSearchParams(d)}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
+ const fd=new FormData();for(const [k,val] of Object.entries(d))fd.append(k,val);
+ if($('boq')&&$('boq').files&&$('boq').files[0])fd.append('boq',$('boq').files[0]);
+ const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):Promise.resolve({ok:true});
  const msg=['Hello Madavi Infra, new enquiry:','Name: '+d.name,d.company&&'Company: '+d.company,'Phone: '+d.phone,d.email&&'Email: '+d.email,'Service: '+d.service,d.site&&'Site: '+d.site,d.scope&&'Scope: '+d.scope,d.timeline&&'Needed by: '+d.timeline,d.message&&'Requirement: '+d.message].filter(Boolean).join('\n');
  $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
  sent.then(res=>{btn.disabled=false;btn.textContent=bt;track('generate_lead',{service:d.service});const h=$('done').querySelector('h3'),pp=$('done').querySelector('p');

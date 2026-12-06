@@ -5,6 +5,8 @@ CALC_HUB = [
      "Estimate shed area, approximate structural steel tonnage, and bay spacing for your industrial warehouse."),
     ("paver-area-calculator", "Paver Block & Driveway Area Estimator",
      "Calculate paved area, recommended block thickness (60/80/100 mm), and approximate paver block count."),
+    ("plot-filling-calculator", "Plot Filling & Compound Wall Estimator",
+     "Estimate murum/earth filling volume (m³ & brass) and perimeter compound wall length for MIDC plots."),
     ("boom-lift-selector", "Boom Lift Height & Reach Selector",
      "Enter your working height and horizontal outreach to see if our truck-mounted boom lift fits your job."),
 ]
@@ -161,6 +163,60 @@ $('bsend').addEventListener('click',()=>{
  window.miTrack&&miTrack('calculator_estimate',{tool:'boom_lift',height:last.h});
  if($('s'))$('s').value='Boom Lift Rental';
  $('m').value=`Boom Lift Enquiry: Working height ${last.h} m, outreach ${last.o} m, duration ~${last.d} day(s), work: ${last.j}.`;
+ $('contact').scrollIntoView();setTimeout(()=>$('n').focus({preventScroll:true}),400);
+});
+calc();
+}
+</script>"""
+
+
+PLOT_BODY = r"""<section class="band calc"><div class="wrap">
+ <div class="ab">
+  <div>
+   <h2 style="margin-top:0">1. Enter plot &amp; filling dimensions</h2>
+   <p class="meta">Quick planning estimate for MIDC &amp; industrial plot leveling and boundary walls.</p>
+   <div class="set" style="max-width:none">
+    <label for="pl_len">Plot length (metres)<input id="pl_len" type="number" min="5" step="1" value="50" inputmode="decimal"></label>
+    <label for="pl_wid">Plot width (metres)<input id="pl_wid" type="number" min="5" step="1" value="40" inputmode="decimal"></label>
+    <label for="pl_dep">Avg. filling depth (metres)<input id="pl_dep" type="number" min="0" max="5" step="0.1" value="0.6" inputmode="decimal"></label>
+    <label for="pl_gate">Gate opening width (metres)<input id="pl_gate" type="number" min="0" max="20" step="0.5" value="6" inputmode="decimal"></label>
+   </div>
+   <p class="meta">Includes a 20% compaction/shrinkage factor for layered vibratory roller compaction of murum/earth.</p>
+  </div>
+  <div>
+   <h2 style="margin-top:0">2. Earthwork &amp; boundary estimate</h2>
+   <div class="res" style="grid-template-columns:repeat(2,minmax(0,1fr))" aria-live="polite">
+    <div><b id="pl_sqm">2,000 m²</b><span>Plot area (sq.m.)</span></div>
+    <div><b id="pl_vol">1,440 m³</b><span>Loose filling vol. (+20% compaction)</span></div>
+    <div><b id="pl_brs">~509 brass</b><span>Approx. filling in brass</span></div>
+    <div><b id="pl_wall">174 m</b><span>Compound wall length (excl. gate)</span></div>
+   </div>
+   <button class="btn btn-red" type="button" id="plsend">Request plot development quote</button>
+   <p class="meta" style="margin-top:12px">1 brass = 100 cu.ft. (~2.83 m³). Actual earthwork quantities are confirmed via a topographical level survey.</p>
+  </div>
+ </div>
+ <p style="margin-top:24px">Related: <a href="{u:services/plot-development-navi-mumbai}" style="color:var(--red)">Plot development service</a> · <a href="{u:midc-plot-development-leveling-compound-wall-guide}" style="color:var(--red)">MIDC plot development guide</a> · <a href="{u:calculators}" style="color:var(--red)">All calculators</a></p>
+</div></section>"""
+
+PLOT_JS = r"""<script>
+{
+const $=id=>document.getElementById(id);
+let last={};
+function calc(){
+ const l=Math.max(0,+$('pl_len').value||0), w=Math.max(0,+$('pl_wid').value||0), d=Math.max(0,+$('pl_dep').value||0), g=Math.max(0,+$('pl_gate').value||0);
+ const sqm=l*w, vol=sqm*d*1.2, brass=vol/2.83168, wall=Math.max(0,2*(l+w)-g);
+ $('pl_sqm').textContent=Math.round(sqm).toLocaleString('en-IN')+' m²';
+ $('pl_vol').textContent=Math.round(vol).toLocaleString('en-IN')+' m³';
+ $('pl_brs').textContent=vol?`~${Math.round(brass).toLocaleString('en-IN')} brass`:'0 brass';
+ $('pl_wall').textContent=Math.round(wall).toLocaleString('en-IN')+' m';
+ last={l,w,d,g,sqm,vol,brass,wall};
+ $('plsend').disabled=!sqm;
+}
+['pl_len','pl_wid','pl_dep','pl_gate'].forEach(id=>$(id).addEventListener('input',calc));
+$('plsend').addEventListener('click',()=>{
+ window.miTrack&&miTrack('calculator_estimate',{tool:'plot_filling',sqm:Math.round(last.sqm||0)});
+ if($('s'))$('s').value='Plot Development';
+ $('m').value=`Plot Development Estimate: ${last.l}m x ${last.w}m (${Math.round(last.sqm)} sq.m.), avg. filling ${last.d}m (~${Math.round(last.vol)} m³ / ~${Math.round(last.brass)} brass incl. 20% compaction), compound wall ~${Math.round(last.wall)}m.`;
  $('contact').scrollIntoView();setTimeout(()=>$('n').focus({preventScroll:true}),400);
 });
 calc();
