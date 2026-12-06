@@ -1,6 +1,5 @@
-"""Builds the Madavi Infra Project Pvt. Ltd. site.
+"""Builds the Madavi Infra Project Pvt. Ltd. site (static HTML for GitHub Pages / CDN).
    python3 build.py preview  -> ../preview/ (local .html files)
-   python3 build.py deploy   -> ../site/    (.php directory URLs for Hostinger)
    python3 build.py ghpages  -> ../dist/    (static .html directory URLs for GitHub Pages)"""
 import sys, os, re, json, shutil, html
 from datetime import date
@@ -11,13 +10,13 @@ import pages as PG
 import calcs as CL
 
 MODE = sys.argv[1] if len(sys.argv) > 1 else "preview"
-OUT_DIR = {"deploy": "site", "ghpages": "dist", "preview": "preview"}.get(MODE, "preview")
+OUT_DIR = "dist" if MODE == "ghpages" else "preview"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", OUT_DIR)
 SITE = "https://madaviinfra.com/"
 BASE = os.environ.get("SITE_BASE", "/")
 if not BASE.endswith("/"):
     BASE += "/"
-IS_LIVE = MODE in ("deploy", "ghpages")
+IS_LIVE = MODE == "ghpages"
 esc = html.escape
 src = open(os.path.join(os.path.dirname(__file__), "src_index.html"), encoding="utf-8").read()
 
@@ -60,8 +59,7 @@ CONTACT = CONTACT.replace('<div id="fields">', '<div id="fields">' + HONEYPOT)
 EXTRA_FIELDS = (
     '<div class="row"><label>Approx. area / scope<input id="k" placeholder="e.g. 10,000 sq.ft. or 500 m"></label>'
     '<label>Needed by<select id="t"><option value="">Select</option><option>Immediately</option><option>Within 1 month</option><option>1–3 months</option><option>Just planning</option></select></label></div>'
-    '<div class="row"><label>How did you hear about us?<select id="h"><option value="">Select</option><option>Google search</option><option>Google Maps</option><option>Referral</option><option>Existing client</option><option>Other</option></select></label>'
-    '<label>Attach BOQ / drawing (optional, max 5 MB)<input id="boq" name="boq" type="file" accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.csv"></label></div>'
+    '<label>How did you hear about us?<select id="h"><option value="">Select</option><option>Google search</option><option>Google Maps</option><option>Referral</option><option>Existing client</option><option>Other</option></select></label>'
 )
 CONTACT = CONTACT.replace('<label>Requirement<textarea', EXTRA_FIELDS + '<label>Requirement<textarea')
 CONTACT = CONTACT.replace(
@@ -69,7 +67,7 @@ CONTACT = CONTACT.replace(
     'You can attach it on WhatsApp after sending. See our <a href="{u:privacy-policy}" style="color:var(--red)">privacy policy</a>.</p>',
 )
 
-if MODE == "deploy":
+if MODE == "ghpages" and PG.WEB3FORMS_KEY:
     CONTACT = (
         CONTACT.replace("Thank you – your enquiry is ready.", "Thank you – we've received your enquiry.")
         .replace("Send it to us on WhatsApp to get the fastest response, or call us directly.",
@@ -196,12 +194,11 @@ def footer_html(depth=0):
 
 
 def script_html(depth=0):
-    px = asset_prefix(depth)
-    w3 = json.dumps(PG.WEB3FORMS_KEY) if MODE == "ghpages" else '""'
+    w3 = json.dumps(PG.WEB3FORMS_KEY) if IS_LIVE else '""'
     return """<script>
 {
 const $=id=>document.getElementById(id);
-const WA='919372156520',DEPLOY=%s,W3=%s,SEND='%ssend.php';
+const WA='919372156520',W3=%s;
 for(const a of document.querySelectorAll('a.wa'))a.href=`https://wa.me/${WA}?text=${encodeURIComponent(a.dataset.wa||'Hello Madavi Infra, I would like a quotation for: ')}`;
 document.addEventListener('click',ev=>{
  const t=ev.target.closest('[data-svc]');
@@ -226,7 +223,7 @@ nav.addEventListener('click',e=>{if(e.target.tagName==='A'){nav.classList.remove
 if($('f')){$('f').addEventListener('submit',ev=>{
  ev.preventDefault();
  const v=k=>$(k)?$(k).value.trim():'';
- const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.'],['boq',$('boq')&&$('boq').files&&$('boq').files[0]&&$('boq').files[0].size>5*1024*1024,'File must be 5 MB or smaller.']];
+ const chk=[['n',!v('n'),'Please enter your name.'],['p',v('p').replace(/\\D/g,'').length<10,'Please enter a 10-digit phone number.'],['s',!v('s'),'Please select a service.']];
  let first=null;
  for(const [id,bad,msg] of chk){const el=$(id);el.removeAttribute('aria-invalid');const old=$(id+'-e');if(old)old.remove();
   if(bad){el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',id+'-e');el.insertAdjacentHTML('afterend',`<span class="ferr" id="${id}-e">${msg}</span>`);first=first||el;}}
@@ -235,8 +232,7 @@ if($('f')){$('f').addEventListener('submit',ev=>{
  const btn=$('f').querySelector('button[type=submit]');btn.disabled=true;const bt=btn.textContent;btn.textContent='Sending…';
  const d={name:v('n'),company:v('c'),phone:v('p'),email:v('e'),service:v('s'),site:v('l'),scope:v('k'),timeline:v('t'),source:v('h'),message:v('m'),page:location.pathname,website:$('hp')?$('hp').value:''};
  const fd=new FormData();for(const [k,val] of Object.entries(d))fd.append(k,val);
- if($('boq')&&$('boq').files&&$('boq').files[0])fd.append('boq',$('boq').files[0]);
- const sent=DEPLOY?fetch(SEND,{method:'POST',body:fd}).then(r=>r.ok?r.json():{ok:false}).catch(()=>({ok:false})):(W3?(fd.append('access_key',W3),fd.append('subject','Website enquiry: '+d.service+' – '+d.name),fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}).then(r=>r.json()).then(r=>({ok:!!r.success})).catch(()=>({ok:false}))):Promise.resolve({ok:true}));
+ const sent=W3?(fd.append('access_key',W3),fd.append('subject','Website enquiry: '+d.service+' – '+d.name),fetch('https://api.web3forms.com/submit',{method:'POST',body:fd}).then(r=>r.json()).then(r=>({ok:!!r.success})).catch(()=>({ok:false}))):Promise.resolve({ok:true});
  const msg=['Hello Madavi Infra, new enquiry:','Name: '+d.name,d.company&&'Company: '+d.company,'Phone: '+d.phone,d.email&&'Email: '+d.email,'Service: '+d.service,d.site&&'Site: '+d.site,d.scope&&'Scope: '+d.scope,d.timeline&&'Needed by: '+d.timeline,d.message&&'Requirement: '+d.message].filter(Boolean).join('\\n');
  $('send').href=`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
  sent.then(res=>{btn.disabled=false;btn.textContent=bt;track('generate_lead',{service:d.service});const h=$('done').querySelector('h3'),pp=$('done').querySelector('p');
@@ -245,7 +241,7 @@ if($('f')){$('f').addEventListener('submit',ev=>{
 $('edit').addEventListener('click',()=>{$('fields').style.display='';$('done').classList.remove('show')});}
 $('yr').textContent=new Date().getFullYear();
 }
-</script>""" % ("true" if MODE == "deploy" else "false", w3, px)
+</script>""" % (w3,)
 
 
 def faq_html(faq):
@@ -294,13 +290,13 @@ def polish(h):
 
 def write_page(slug, content):
     if not slug:
-        p = os.path.join(OUT, "index." + ("php" if MODE == "deploy" else "html"))
+        p = os.path.join(OUT, "index.html")
     elif slug == "404":
-        p = os.path.join(OUT, "404." + ("php" if MODE == "deploy" else "html"))
+        p = os.path.join(OUT, "404.html")
     else:
         d = os.path.join(OUT, *slug.strip("/").split("/"))
         os.makedirs(d, exist_ok=True)
-        p = os.path.join(d, "index." + ("php" if MODE == "deploy" else "html"))
+        p = os.path.join(d, "index.html")
     open(p, "w", encoding="utf-8").write(polish(content))
 
 
@@ -716,19 +712,6 @@ if IS_LIVE:
         + "</urlset>\n"
     )
     open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8").write(f"User-agent: *\nAllow: /\nSitemap: {SITE}sitemap.xml\n")
-
-if MODE == "deploy":
-    rules = "".join(f"RedirectMatch 301 ^/{re.escape(a)}$ {SITE}{b}\n" for a, b in PG.OLD_REDIRECTS.items())
-    open(os.path.join(OUT, ".htaccess"), "w", encoding="utf-8").write(
-        "# Madavi Infra – HTTPS, non-www, 404, and legacy /extra/*.php 301 redirects\n"
-        "RewriteEngine On\n"
-        "RewriteCond %{HTTPS} off [OR]\nRewriteCond %{HTTP_HOST} ^www\\. [NC]\nRewriteRule ^(.*)$ https://madaviinfra.com/$1 [L,R=301]\n"
-        "ErrorDocument 404 /404.php\n"
-        "RewriteCond %{THE_REQUEST} \\s/index\\.php[\\s?] [NC]\nRewriteRule ^index\\.php$ https://madaviinfra.com/ [L,R=301]\n\n"
-        + rules
-    )
-    shutil.copy(os.path.join(os.path.dirname(__file__), "send.php"), OUT)
-elif MODE == "ghpages":
     open(os.path.join(OUT, ".nojekyll"), "w", encoding="utf-8").write("")
     if PG.GHPAGES_CNAME:
         open(os.path.join(OUT, "CNAME"), "w", encoding="utf-8").write(PG.GHPAGES_CNAME + "\n")
