@@ -242,7 +242,7 @@ if($('f')){$('f').addEventListener('submit',ev=>{
 $('edit').addEventListener('click',()=>{$('fields').style.display='';$('done').classList.remove('show')});}
 $('yr').textContent=new Date().getFullYear();
 const sl=document.querySelectorAll('.slides .scene');
-if(sl.length>1){let i=0;setInterval(()=>{sl[i].classList.remove('on');i=(i+1)%%sl.length;sl[i].classList.add('on');},1000);}
+if(sl.length>1){let i=0;setInterval(()=>{sl[i].classList.remove('on');i=(i+1)%%sl.length;sl[i].classList.add('on');},1500);}
 }
 </script>""" % (w3,)
 
