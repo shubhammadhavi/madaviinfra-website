@@ -239,6 +239,8 @@ if($('f')){$('f').addEventListener('submit',ev=>{
 });
 $('edit').addEventListener('click',()=>{$('fields').style.display='';$('done').classList.remove('show')});}
 $('yr').textContent=new Date().getFullYear();
+const sl=document.querySelectorAll('.slides .scene');
+if(sl.length>1){let i=0;setInterval(()=>{sl[i].classList.remove('on');i=(i+1)%%sl.length;sl[i].classList.add('on');},1000);}
 }
 </script>""" % (w3,)
 
@@ -301,6 +303,21 @@ def write_page(slug, content):
 
 def home_page():
     body = cut("<main", "</main>")
+    seen = {"site-work"}
+    extra_slides = []
+    for item in [*S, *PG.PROJECTS]:
+        ph = item["photo"]
+        if ph not in seen:
+            seen.add(ph)
+            extra_slides.append(
+                f'   <img class="scene" src="{asset_prefix(0)}img/photos/{ph}.webp" alt="{esc(item["name"])}" width="800" height="500" decoding="async">'
+            )
+    if extra_slides:
+        body = body.replace(
+            'fetchpriority="high">\n  </div>',
+            'fetchpriority="high">\n' + "\n".join(extra_slides) + "\n  </div>",
+            1,
+        )
     gphoto = {
         "Industrial & PEB": "site-work",
         "Civil & Road Works": "stock/concrete-work",
