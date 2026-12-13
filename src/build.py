@@ -173,6 +173,7 @@ def tophead(home, depth=0):
     nav = (
         '<nav id="nav">'
         + services_menu(depth)
+        + f'<a href="{url_for("products", depth)}">Products</a>'
         + f'<a href="{url_for("projects", depth)}">Projects</a>'
         + f'<a href="{url_for("about-us-infrastructure-developers-navi-mumbai", depth)}">About</a>'
         + f'<a href="{url_for("madavi-infra-blog", depth)}">Blog</a>'
