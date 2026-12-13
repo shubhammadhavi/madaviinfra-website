@@ -76,6 +76,8 @@ if MODE == "ghpages" and PG.WEB3FORMS_KEY:
 COMPANY_LINKS = [
     ("About Us", "about-us-infrastructure-developers-navi-mumbai"),
     ("Featured Projects", "projects"),
+    ("Clients", "clients"),
+    ("Plant & Machinery", "tools"),
     ("Statutory & Credentials", "statuary"),
     ("Blog & Guides", "madavi-infra-blog"),
     ("Free Calculators", "calculators"),
@@ -255,10 +257,56 @@ def faq_ld(faq):
 
 CHECK = '<svg class="i"><use href="#i-check"/></svg>'
 AREAS = """<ul class="areas">
-<li><b>Navi Mumbai</b>Taloja MIDC, Turbhe, Vashi, Kalamboli, Panvel, Dronagiri</li>
-<li><b>Raigad</b>Patalganga, Khopoli, Alibaug, Roha &amp; Mahad industrial belts</li>
-<li><b>Thane</b>Thane district, Ambarnath, Bhiwandi &amp; Dombivli</li>
-<li><b>Maharashtra</b>Mumbai, Pune, Ahmednagar &amp; highway sites depending on scope</li></ul>"""
+<li><b>Navi Mumbai &amp; Mumbai</b><a href="{u:civil-contractor-in-mumbai}">Taloja MIDC, Turbhe, Vashi, Kalamboli, Panvel &amp; Mumbai</a></li>
+<li><b>Raigad</b><a href="{u:civil-contractor-in-raigad}">Patalganga, Khopoli, Alibaug, Roha &amp; Mahad industrial belts</a></li>
+<li><b>Thane</b><a href="{u:civil-contractor-in-thane}">Thane district, Ambarnath, Bhiwandi &amp; Dombivli</a></li>
+<li><b>Maharashtra</b><a href="{u:civil-contractor-in-maharashtra}">Pune, Ahmednagar &amp; highway sites depending on scope</a></li></ul>"""
+
+CLIENT_LOGOS = [
+    ("13.webp", "Indian Oil Corporation Ltd."),
+    ("5.webp", "MIDC – Maharashtra Industrial Development Corporation"),
+    ("21.webp", "Steel Authority of India Ltd. (SAIL)"),
+    ("10.webp", "Central Warehousing Corporation (CWC)"),
+]
+
+
+def client_logos_html(depth=0):
+    px = asset_prefix(depth)
+    return '<ul class="cl-logos">' + "".join(
+        f'<li><img src="{px}img/clients/{f}" alt="{esc(n)} – Madavi Infra client" width="160" height="98" loading="lazy" decoding="async"></li>'
+        for f, n in CLIENT_LOGOS
+    ) + "</ul>"
+
+
+TOOL_CARDS = {
+    "warehouse-shed-construction-navi-mumbai": ("peb-shed-calculator", "PEB & Warehouse Shed Estimator", "Estimate approximate shed area, steel tonnage, and civil foundation scope."),
+    "structural-steel-fabrication-work-peb-shed-fabrication": ("peb-shed-calculator", "PEB & Warehouse Shed Estimator", "Estimate structural steel weight and bay spacing for your industrial shed."),
+    "driveway-paver-block-work-navi-mumbai": ("paver-area-calculator", "Paver & Driveway Area Estimator", "Calculate total interlocking paver blocks, sand bedding, and kerb length."),
+    "road-construction-in-navi-mumbai": ("paver-area-calculator", "Paver & Driveway Area Estimator", "Estimate paver block count and sub-base area for industrial yards."),
+    "petrolpump-construction-navi-mumbai": ("paver-area-calculator", "Forecourt Paver Estimator", "Estimate 80mm/100mm interlocking paver blocks for fuel station forecourts."),
+    "plot-development-navi-mumbai": ("plot-filling-calculator", "Plot Filling & Compound Wall Estimator", "Estimate murum filling volume and perimeter compound wall length."),
+    "boom-lift-rental": ("boom-lift-selector", "Boom Lift Reach & Hire Selector", "Check working height, outreach, and hire duration for your site task."),
+}
+
+
+def tool_card(slug, depth=0):
+    t = TOOL_CARDS.get(slug)
+    if not t:
+        return ""
+    return (
+        f'<div class="card"><p class="meta" style="margin:0 0 4px">Free tool</p><h3>{esc(t[1])}</h3>'
+        f'<p style="color:var(--mute);font-size:15px;margin:0">{esc(t[2])}</p>'
+        f'<a class="btn btn-line" href="{url_for(t[0], depth)}">Open the calculator</a></div>'
+    )
+
+
+def gallery_html(depth=0):
+    px = asset_prefix(depth)
+    items = "".join(
+        f'<li><figure><img src="{px}img/photos/{"stock/" if st else ""}{f}" alt="{esc(c)}" width="800" height="500" loading="lazy" decoding="async"><figcaption>{esc(c)}</figcaption></figure></li>'
+        for f, c, st in PG.GALLERY
+    )
+    return f'<h2>Site &amp; execution gallery</h2><p class="meta">Civil, PEB, road, pipeline, and boom lift operations</p><ul class="gal">{items}</ul>'
 
 REG_ROWS = [
     ("Company", "Madavi Infra Project Pvt. Ltd."),
@@ -353,6 +401,7 @@ def home_page():
     pvt = "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.PVT)
     body = body.replace('<ul class="chips" id="gov"></ul>', f'<ul class="chips">{gov}</ul>')
     body = body.replace('<ul class="chips" id="pvt"></ul>', f'<ul class="chips">{pvt}</ul>')
+    body = body.replace('<div id="cl-logos"></div>', client_logos_html(0) + f'<p style="margin-top:20px"><a class="btn btn-line" href="{url_for("clients", 0)}">View all clients &amp; credentials</a></p>')
     body = body.replace('<div id="ab_table"></div>', f'<div><h3 style="margin-bottom:12px">Company overview</h3>{reg_table()}</div>')
 
     f_items = [
@@ -443,7 +492,7 @@ def service_page(s):
   {secs}
   <h2>Areas we serve – {LOC}</h2>
   <p>From our office in MIDC Taloja, Navi Mumbai, we execute projects across:</p>
-  {AREAS}
+  {fill(AREAS, depth)}
   <h2>Frequently asked questions</h2>
   {faq_html(s["faq"])}
  </article>
@@ -454,6 +503,7 @@ def service_page(s):
    <a class="btn btn-red" href="#contact" data-svc="{name}">Request a quote</a>
    <a class="btn btn-line" href="tel:+919372156520">Call +91 93721 56520</a>
   </div>
+  {tool_card(s["slug"], depth)}
   <div class="card"><h3>Our services</h3><ul>{others}</ul></div>
  </aside>
 </div></section>
@@ -604,7 +654,7 @@ about_body = band(
     f'<div class="dir"><span class="mono">HM</span><div><b>Harish Madavi</b><span>Founder &amp; CEO</span></div></div>'
     f'<h2>What we execute</h2><p>PEB &amp; warehouse sheds, structural steel and pipeline fabrication, MIDC plot development, RCC/bitumen roads, paver driveways, petrol pump civil works, building renovations, and boom lift rental.</p></div>'
     f'<div><h3>Company profile</h3>{reg_table()}<p style="margin-top:16px"><a class="btn btn-red" href="#contact" data-svc="Company profile / vendor registration">Request company profile</a></p></div></div>'
-)
+) + band(gallery_html(0), soft=True)
 write_page("about-us-infrastructure-developers-navi-mumbai", simple_page(
     "about-us-infrastructure-developers-navi-mumbai",
     "About Madavi Infra Project Pvt. Ltd. – Civil Contractor since 1997",
@@ -614,6 +664,89 @@ write_page("about-us-infrastructure-developers-navi-mumbai", simple_page(
     about_body,
     crumb="About us",
 ))
+
+clients_body = band(
+    f'<div class="cl" style="margin-top:0">'
+    f'<div><h2 style="font-size:24px">Government &amp; PSU</h2><ul class="chips">' + "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.GOV) + '</ul></div>'
+    f'<div><h2 style="font-size:24px">Industrial &amp; Commercial</h2><ul class="chips">' + "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.PVT) + '</ul></div></div>'
+    + client_logos_html(0)
+    + f'<p style="margin-top:28px;color:var(--mute)">We execute civil, PEB, road, and fabrication projects across <a href="{url_for("civil-contractor-in-mumbai", 0)}" style="color:var(--acc)">Mumbai &amp; Navi Mumbai</a>, <a href="{url_for("civil-contractor-in-thane", 0)}" style="color:var(--acc)">Thane</a>, <a href="{url_for("civil-contractor-in-raigad", 0)}" style="color:var(--acc)">Raigad</a>, and <a href="{url_for("civil-contractor-in-maharashtra", 0)}" style="color:var(--acc)">Maharashtra</a>. See our <a href="{url_for("statuary", 0)}" style="color:var(--acc)">statutory details</a> or <a href="{url_for("tools", 0)}" style="color:var(--acc)">plant &amp; machinery</a>.</p>'
+)
+write_page("clients", simple_page(
+    "clients",
+    "Clients & PSU Experience | Madavi Infra Project Pvt. Ltd.",
+    "PSUs, government corporations, and industrial clients served by Madavi Infra across Navi Mumbai, Thane, Raigad, and Maharashtra since 1997.",
+    "Clients & PSU experience",
+    "Long-standing execution record for Indian Oil, MIDC, SAIL, CWC, and private manufacturing & logistics facilities.",
+    clients_body,
+    crumb="Clients",
+))
+
+tools_rows = "".join(f'<tr><td>{i}</td><td>{esc(n)}</td><td style="text-align:right">{q}</td><td>{esc(un)}</td></tr>' for i, (n, q, un) in enumerate(PG.TOOLS, 1))
+tools_body = band(
+    f'<div class="ab"><div class="scroll"><table><thead><tr><th>Sr.</th><th>Machinery / equipment</th><th style="text-align:right">Qty</th><th>Unit</th></tr></thead>{tools_rows}</table></div>'
+    f'<div class="prose"><h2 style="margin-top:0">Site-ready civil &amp; fabrication plant</h2>'
+    f'<p>Our in-house fleet of concrete mixers, vibrators, Trimix/VDF flooring units, ARC/MIG welding sets, total stations, and steel shuttering keeps schedules predictable across MIDC industrial sites.</p>'
+    f'<h2>Equipment on hire</h2><p>Our 13 m <a href="{url_for("services/boom-lift-rental", 0)}">truck-mounted boom lift</a> is available on daily, weekly, or monthly hire with a trained operator.</p>'
+    f'<p><a class="btn btn-red" href="#contact" data-svc="Company profile / vendor registration">Request plant list for tender</a></p></div></div>'
+)
+write_page("tools", simple_page(
+    "tools",
+    "Plant, Machinery & Site Equipment | Madavi Infra",
+    "In-house civil construction, structural steel fabrication, survey, and boom lift equipment deployed by Madavi Infra Project Pvt. Ltd.",
+    "Plant, machinery & site equipment",
+    "In-house civil, road, fabrication, and high-reach equipment maintained for industrial and PSU projects.",
+    tools_body,
+    crumb="Plant & Machinery",
+))
+
+REGIONAL_PAGES = [
+    (
+        "civil-contractor-in-mumbai",
+        "Civil & PEB Contractor in Mumbai & Navi Mumbai | Madavi Infra",
+        "Civil contractor in Mumbai and Navi Mumbai for industrial sheds, PEB fabrication, MIDC plot development, RCC roads, and petrol pump civil works.",
+        "Civil & PEB contractor in Mumbai & Navi Mumbai",
+        "Executing industrial sheds, structural steel, RCC/bitumen roads, and turnkey civil works from our MIDC Taloja base since 1997.",
+        "Mumbai & Navi Mumbai",
+        "Taloja MIDC, Turbhe, Vashi, Kalamboli, Panvel, Andheri MIDC, Chembur, Wadala, and port/logistics corridors.",
+    ),
+    (
+        "civil-contractor-in-thane",
+        "Civil & Industrial Contractor in Thane, Bhiwandi & Ambarnath | Madavi Infra",
+        "Industrial civil contractor serving Thane, Wagle Estate, Bhiwandi warehousing, Dombivli, and Ambarnath MIDC for sheds, roads, and renovations.",
+        "Civil & industrial contractor in Thane",
+        "Warehouse sheds, structural steel, factory flooring, waterproofing, and road construction across Thane, Bhiwandi, Dombivli, and Ambarnath.",
+        "Thane",
+        "Wagle Industrial Estate, Bhiwandi logistics parks, Dombivli MIDC, Ambarnath MIDC, and Badlapur.",
+    ),
+    (
+        "civil-contractor-in-raigad",
+        "Civil & PEB Contractor in Raigad, Patalganga, Khopoli & Roha | Madavi Infra",
+        "Civil, PEB, pipeline support, and road construction contractor for Patalganga, Khopoli, Roha, Mahad, and Alibaug industrial belts in Raigad.",
+        "Civil & industrial contractor in Raigad",
+        "Plot development, chemical plant civil works, pipe racks, roads, and PEB sheds across Raigad MIDC estates.",
+        "Raigad",
+        "Patalganga MIDC, Khopoli, Roha, Mahad, Rasayani, Nagothane, and Alibaug.",
+    ),
+    (
+        "civil-contractor-in-maharashtra",
+        "Industrial Civil & Infrastructure Contractor in Maharashtra | Madavi Infra",
+        "Turnkey industrial civil, PEB warehouse, road construction, and petrol pump contractor executing projects across Maharashtra since 1997.",
+        "Industrial civil contractor across Maharashtra",
+        "Delivering PSU depot roads, PEB warehouses, fuel stations, and structural fabrication across Maharashtra industrial hubs.",
+        "Maharashtra",
+        "Pune, Chakan, Ahmednagar, Nashik, Chhatrapati Sambhajinagar, Nagpur, and highway fuel station corridors.",
+    ),
+]
+for r_slug, r_title, r_meta, r_h1, r_intro, r_name, r_hubs in REGIONAL_PAGES:
+    svc_links = "".join(f'<li><a href="{url_for("services/" + s["slug"], 0)}">{esc(s["name"])}</a></li>' for s in S)
+    r_body = band(
+        f'<div class="ab"><div class="prose"><h2 style="margin-top:0">Industrial &amp; civil services in {esc(r_name)}</h2>'
+        f'<p>From our headquarters in MIDC Taloja, Navi Mumbai, we mobilize experienced site engineers, fabrication crews, and in-house machinery for projects in <b>{esc(r_hubs)}</b></p>'
+        f'<h2>Services executed</h2><ul>{svc_links}</ul></div>'
+        f'<div><h3>Key facts</h3>{reg_table()}<p style="margin-top:16px"><a class="btn btn-red" href="#contact">Request a site visit</a></p></div></div>'
+    )
+    write_page(r_slug, simple_page(r_slug, r_title, r_meta, r_h1, r_intro, r_body, crumb=r_name))
 
 stat_body = band(
     f'<div class="ab"><div>{reg_table()}</div><div class="prose"><h2 style="margin-top:0">Vendor registration &amp; compliance</h2>'
