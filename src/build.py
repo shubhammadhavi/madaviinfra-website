@@ -44,7 +44,6 @@ def fill(txt, depth=0):
 
 STYLE = cut("<style>", "</style>")[len("<style>"):-len("</style>")]
 SPRITE = cut('<svg width="0"', "</svg>")
-TOPBAR = cut('<div class="top">', "</div></div>")
 HEADER = cut("<header>", "</header>")
 CONTACT = cut('<section class="band ct" id="contact">', "</section>")
 FOOTER = cut("<footer>", "</footer>")
@@ -178,7 +177,7 @@ def tophead(home, depth=0):
         + f'<a href="{url_for("careers", depth)}">Careers</a>'
         + f'<a href="{url_for("contact-us", depth)}">Contact</a></nav>'
     )
-    h = TOPBAR + "\n" + NAV_RE.sub(nav, HEADER).replace('src="img/logo-header.png"', f'src="{px}img/logo-header.png"')
+    h = NAV_RE.sub(nav, HEADER).replace('src="img/logo-header.png"', f'src="{px}img/logo-header.png"')
     if not home:
         h = h.replace('href="#top"', f'href="{url_for("", depth)}"')
     return h

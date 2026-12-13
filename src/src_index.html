@@ -38,11 +38,7 @@ select,summary,label{cursor:pointer}input,textarea{cursor:text}
 .skip:focus{left:12px}
 svg.i{width:20px;height:20px;flex:none}
 
-/* top bar + frosted header */
-.top{background:#f4f4f5;color:var(--mute);border-bottom:1px solid var(--line);font-size:13.5px;padding:8px max(5vw,16px)}
-.top .wrap{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
-.top a{text-decoration:none;color:var(--ink);display:inline-block;min-height:24px;line-height:24px}.top a:hover{color:var(--red)}
-@media(max-width:600px){.top .wrap>span:first-child{display:none}}
+/* frosted header */
 header{position:sticky;top:0;z-index:25;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink);border-bottom:1px solid var(--line);padding:0 max(5vw,16px)}
 header .wrap{display:flex;align-items:center;gap:18px;min-height:76px}
 .logo{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font:700 18.5px Archivo,sans-serif;letter-spacing:-.02em;color:var(--acc)}
@@ -262,10 +258,6 @@ aside li a:hover{color:var(--red)}aside li a[aria-current]{font-weight:600;color
  <symbol id="i-lift" viewBox="0 0 24 24"><path d="M3 20h18M6 20v-4h6v4M9 16l7-9h4v4h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
-<div class="top"><div class="wrap">
- <span>Plot No. PAP-38, MIDC Taloja Industrial Area, Navi Mumbai 410208</span>
- <span><a href="tel:+919372156520">+91 93721 56520</a> &nbsp;·&nbsp; <a href="mailto:info@madaviinfra.com">info@madaviinfra.com</a></span>
-</div></div>
 <header><div class="wrap">
  <a class="logo" href="#top"><img src="img/logo-header.png" alt="Madavi Infra Project Pvt. Ltd." width="52" height="50"><span>Madavi Infra</span></a>
  <nav id="nav"></nav>
