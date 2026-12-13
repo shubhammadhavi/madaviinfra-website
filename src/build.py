@@ -76,6 +76,7 @@ if MODE == "ghpages" and PG.WEB3FORMS_KEY:
 COMPANY_LINKS = [
     ("About Us", "about-us-infrastructure-developers-navi-mumbai"),
     ("Featured Projects", "projects"),
+    ("Products & Materials", "products"),
     ("Clients", "clients"),
     ("Plant & Machinery", "tools"),
     ("Statutory & Credentials", "statuary"),
@@ -700,6 +701,54 @@ write_page("tools", simple_page(
     crumb="Plant & Machinery",
 ))
 
+def products_body_fn():
+    px = asset_prefix(1)
+    p_imgs = {
+        "PEB & Structural Steel": (f"{px}img/photos/site-work.webp", "PEB warehouse and structural steel fabrication"),
+        "Pipeline Supports & Industrial Fabrication": (f"{px}img/photos/stock/pipeline-welding.webp", "Industrial pipe racks, supports, and welding"),
+        "Civil, Road & Paving Materials": (f"{px}img/photos/stock/road-works.webp", "Industrial road construction, pavers, and civil materials"),
+        "Access & Site Equipment (Hire)": (f"{px}img/photos/boom-lift.webp", "Truck-mounted boom lift and site equipment"),
+    }
+    cards = []
+    for g, items in PG.PRODUCTS:
+        li = "".join(f'<li>{f"""<a href="{url_for(sl, 1)}">{esc(n)}</a>""" if sl else esc(n)}</li>' for n, sl in items)
+        im, alt = p_imgs[g]
+        cards.append(
+            f'<div class="card2" style="overflow:hidden;padding:0">'
+            f'<img src="{im}" alt="{esc(alt)}" width="800" height="500" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover">'
+            f'<div style="padding:20px 22px 22px"><h2 style="font-size:20px">{esc(g)}</h2><ul class="plist" style="columns:1">{li}</ul></div></div>'
+        )
+    featured = [
+        (f"{px}img/photos/site-work.webp", "PEB & industrial warehouse sheds"),
+        (f"{px}img/photos/stock/engineers-drawings.webp", "Fabricated structural steel frames"),
+        (f"{px}img/photos/stock/pipeline-laying.webp", "Process & utility pipeline installation"),
+        (f"{px}img/photos/stock/pipeline-welding-2.webp", "Pipe rack supports & flange assemblies"),
+        (f"{px}img/photos/stock/concrete-work.webp", "RCC slabs, foundations & Trimix flooring"),
+        (f"{px}img/photos/stock/road-works-3.webp", "Heavy-duty roads & paver driveways"),
+        (f"{px}img/photos/stock/site-survey.webp", "MIDC plot development & compaction"),
+        (f"{px}img/photos/boom-lift.webp", "13 m truck-mounted boom lift on hire"),
+    ]
+    gal = "".join(
+        f'<li><figure><img src="{im}" alt="{esc(c)}" width="800" height="500" loading="lazy" decoding="async"><figcaption>{esc(c)}</figcaption></figure></li>'
+        for im, c in featured
+    )
+    return band(
+        f'<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">{"".join(cards)}</div>'
+        f'<h2 style="margin-top:44px">Featured structures, materials &amp; equipment</h2>'
+        f'<ul class="gal">{gal}</ul>'
+        f'<p style="margin-top:26px"><a class="btn btn-red" href="#contact" data-svc="Other">Request a supply quotation</a></p>'
+    )
+
+write_page("products", simple_page(
+    "products",
+    "Products, Fabricated Structures & Materials | Madavi Infra",
+    "PEB steel structures, pipe racks & supports, interlocking paver blocks, civil materials, and boom lift hire from Madavi Infra in Navi Mumbai.",
+    "Products, structures & materials",
+    "Fabricated PEB & steel structures, pipe supports, heavy-duty paving/civil materials, and site access equipment.",
+    products_body_fn(),
+    crumb="Products",
+))
+
 REGIONAL_PAGES = [
     (
         "civil-contractor-in-mumbai",
@@ -853,7 +902,7 @@ if IS_LIVE:
         + [SITE + "services/" + s["slug"] + "/" for s in S]
         + [SITE + p["slug"] + "/" for p in PG.PROJECTS]
         + [SITE + b["slug"] + "/" for b in PG.BLOGS]
-        + [SITE + x + "/" for x in ["services", "projects", "calculators", "peb-shed-calculator", "paver-area-calculator", "plot-filling-calculator", "boom-lift-selector", "about-us-infrastructure-developers-navi-mumbai", "statuary", "careers", "contact-us", "madavi-infra-blog", "privacy-policy", "terms-and-conditions"]]
+        + [SITE + x + "/" for x in ["services", "projects", "products", "clients", "tools", "calculators", "peb-shed-calculator", "paver-area-calculator", "plot-filling-calculator", "boom-lift-selector", "civil-contractor-in-mumbai", "civil-contractor-in-thane", "civil-contractor-in-raigad", "civil-contractor-in-maharashtra", "about-us-infrastructure-developers-navi-mumbai", "statuary", "careers", "contact-us", "madavi-infra-blog", "privacy-policy", "terms-and-conditions"]]
     )
     open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8").write(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

@@ -308,6 +308,33 @@ TOOLS = [
     ("Safety harnesses, helmets & barricading", 60, "Sets"),
 ]
 
+PRODUCTS = [
+    ("PEB & Structural Steel", [
+        ("Pre-engineered building (PEB) frames & tapered rafters", "services/warehouse-shed-construction-navi-mumbai"),
+        ("Conventional MS structural steel trusses & EOT crane girders", "services/structural-steel-fabrication-work-peb-shed-fabrication"),
+        ("Z/C purlins, wall girts & mezzanine floor decking", ""),
+        ("Colour-coated PPGI / Galvalume roofing & cladding sheets", ""),
+        ("Ridge vents, valley gutters, skylights & turbo ventilators", ""),
+    ]),
+    ("Pipeline Supports & Industrial Fabrication", [
+        ("Multi-tier industrial pipe racks & steel trestles", "services/pipeline-fabrication-pipe-suports-suporting-structure"),
+        ("Pipe shoes, U-clamps, guide & anchor supports", ""),
+        ("MS / SS utility & process piping spools", ""),
+        ("Fuel station canopy steelwork & structural platforms", "services/petrolpump-construction-navi-mumbai"),
+    ]),
+    ("Civil, Road & Paving Materials", [
+        ("Heavy-duty interlocking paver blocks (60 / 80 / 100 mm, M30–M50)", "services/driveway-paver-block-work-navi-mumbai"),
+        ("Precast RCC kerb stones, storm-drain slabs & trench covers", "services/road-construction-in-navi-mumbai"),
+        ("Murum, GSB / WBM road aggregates & RCC compound walling", "services/plot-development-navi-mumbai"),
+        ("Waterproofing membranes, PU/epoxy grouts & VDF floor hardeners", "services/building-renovation-navi-mumbai"),
+    ]),
+    ("Access & Site Equipment (Hire)", [
+        ("13 m truck-mounted hydraulic boom lift (with operator)", "services/boom-lift-rental"),
+        ("H-frame tubular scaffolding & MS shuttering / centering plates", "tools"),
+        ("Concrete mixers, needle vibrators & plate compactors", "tools"),
+    ]),
+]
+
 # Legacy /extra/*.php pages 301-redirected to the canonical new pages so link equity is preserved
 OLD_REDIRECTS = {
     "extra/link.php": "services/",
