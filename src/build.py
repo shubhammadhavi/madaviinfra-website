@@ -436,7 +436,7 @@ def service_page(s):
    <a class="btn btn-line wa" data-wa="Hello Madavi Infra, I need a quotation for {name}. Site location: " href="https://wa.me/919372156520" target="_blank" rel="noopener"><svg class="i"><use href="#i-wa"/></svg>WhatsApp us</a>
   </div>
  </div>
- <div class="glance"><img src="{px}img/photos/{s["photo"]}.webp" alt="Representative photo – {name.lower()}" width="400" height="250" fetchpriority="high"><p class="cap">Representative image</p><div class="gb"><b>At a glance</b><ul>{"".join(f"<li>{CHECK}<span>{esc(g)}</span></li>" for g in s["glance"])}</ul></div></div>
+ <div class="glance"><img src="{px}img/photos/{s["photo"]}.webp" alt="Representative photo – {name.lower()}" width="400" height="250" fetchpriority="high"><div class="gb"><b>At a glance</b><ul>{"".join(f"<li>{CHECK}<span>{esc(g)}</span></li>" for g in s["glance"])}</ul></div></div>
 </div></section>
 <section class="band"><div class="wrap sv-main">
  <article>
