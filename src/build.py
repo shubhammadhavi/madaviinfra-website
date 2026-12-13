@@ -651,7 +651,7 @@ write_page("boom-lift-selector", simple_page(
 about_body = band(
     f'<div class="ab"><div class="prose"><h2 style="margin-top:0">Our story</h2>'
     f'<p>Madavi Infra Project Pvt. Ltd. was established in 1997 in the MIDC Taloja Industrial Area, Navi Mumbai, by Harish Madavi. Over 25+ years we have delivered 230+ civil, structural steel, road, and turnkey projects for PSUs, government bodies, and private industry.</p>'
-    f'<div class="dir"><span class="mono">HM</span><div><b>Harish Madavi</b><span>Founder &amp; CEO</span></div></div>'
+    f'<div class="dir"><img class="dir-photo" src="{asset_prefix(1)}img/harish-madavi.png" alt="Harish Madavi – Founder &amp; CEO, Madavi Infra" width="112" height="112" loading="lazy" decoding="async"><div><b>Harish Madavi</b><span>Founder &amp; CEO</span></div></div>'
     f'<h2>What we execute</h2><p>PEB &amp; warehouse sheds, structural steel and pipeline fabrication, MIDC plot development, RCC/bitumen roads, paver driveways, petrol pump civil works, building renovations, and boom lift rental.</p></div>'
     f'<div><h3>Company profile</h3>{reg_table()}<p style="margin-top:16px"><a class="btn btn-red" href="#contact" data-svc="Company profile / vendor registration">Request company profile</a></p></div></div>'
 ) + band(gallery_html(0), soft=True)
