@@ -323,7 +323,7 @@ PRODUCTS = [
         ("Fuel station canopy steelwork & structural platforms", "services/petrolpump-construction-navi-mumbai"),
     ]),
     ("Civil, Road & Paving Materials", [
-        ("Heavy-duty interlocking paver blocks (60 / 80 / 100 mm, M30–M50)", "services/driveway-paver-block-work-navi-mumbai"),
+        ("Heavy-duty interlocking paver blocks (60 / 80 / 100 mm, M30–M50)", "services/driveway-development-paver-block-installation-navi-mumbai"),
         ("Precast RCC kerb stones, storm-drain slabs & trench covers", "services/road-construction-in-navi-mumbai"),
         ("Murum, GSB / WBM road aggregates & RCC compound walling", "services/plot-development-navi-mumbai"),
         ("Waterproofing membranes, PU/epoxy grouts & VDF floor hardeners", "services/building-renovation-navi-mumbai"),

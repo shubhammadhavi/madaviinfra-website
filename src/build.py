@@ -39,7 +39,7 @@ def asset_prefix(depth=0):
 
 
 def fill(txt, depth=0):
-    return re.sub(r"\{u:([^}]+)\}", lambda m: url_for(m.group(1), depth), txt)
+    return re.sub(r"\{u:([^}]*)\}", lambda m: url_for(m.group(1), depth), txt)
 
 
 STYLE = cut("<style>", "</style>")[len("<style>"):-len("</style>")]
@@ -283,7 +283,7 @@ def client_logos_html(depth=0):
 TOOL_CARDS = {
     "warehouse-shed-construction-navi-mumbai": ("peb-shed-calculator", "PEB & Warehouse Shed Estimator", "Estimate approximate shed area, steel tonnage, and civil foundation scope."),
     "structural-steel-fabrication-work-peb-shed-fabrication": ("peb-shed-calculator", "PEB & Warehouse Shed Estimator", "Estimate structural steel weight and bay spacing for your industrial shed."),
-    "driveway-paver-block-work-navi-mumbai": ("paver-area-calculator", "Paver & Driveway Area Estimator", "Calculate total interlocking paver blocks, sand bedding, and kerb length."),
+    "driveway-development-paver-block-installation-navi-mumbai": ("paver-area-calculator", "Paver & Driveway Area Estimator", "Calculate total interlocking paver blocks, sand bedding, and kerb length."),
     "road-construction-in-navi-mumbai": ("paver-area-calculator", "Paver & Driveway Area Estimator", "Estimate paver block count and sub-base area for industrial yards."),
     "petrolpump-construction-navi-mumbai": ("paver-area-calculator", "Forecourt Paver Estimator", "Estimate 80mm/100mm interlocking paver blocks for fuel station forecourts."),
     "plot-development-navi-mumbai": ("plot-filling-calculator", "Plot Filling & Compound Wall Estimator", "Estimate murum filling volume and perimeter compound wall length."),
@@ -397,7 +397,7 @@ def home_page():
         f'<div><p class="meta">{esc(p["sector"])} · {esc(p["location"])}</p><h3><a href="{url_for(p["slug"], 0)}">{esc(p["name"])}</a></h3><p>{esc(p["intro"])}</p><span aria-hidden="true">View project →</span></div></article>'
         for p in PG.PROJECTS
     )
-    body = body.replace('<div id="projgrid"></div>', f'<div class="scards" style="grid-template-columns:repeat(2,minmax(0,1fr))">{proj_cards}</div><p style="margin-top:22px"><a class="btn btn-line" href="{url_for("projects", 0)}">See all projects</a></p>')
+    body = body.replace('<div id="projgrid"></div>', f'<div class="scards scards-2">{proj_cards}</div><p style="margin-top:22px"><a class="btn btn-line" href="{url_for("projects", 0)}">See all projects</a></p>')
 
     gov = "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.GOV)
     pvt = "".join(f"<li>{esc(n)}{f' <small>– {esc(w)}</small>' if w else ''}</li>" for n, w in PG.PVT)
@@ -734,7 +734,7 @@ def products_body_fn():
         for im, c in featured
     )
     return band(
-        f'<div class="g3" style="grid-template-columns:repeat(2,minmax(0,1fr))">{"".join(cards)}</div>'
+        f'<div class="g2">{"".join(cards)}</div>'
         f'<h2 style="margin-top:44px">Featured structures, materials &amp; equipment</h2>'
         f'<ul class="gal">{gal}</ul>'
         f'<p style="margin-top:26px"><a class="btn btn-red" href="#contact" data-svc="Other">Request a supply quotation</a></p>'
