@@ -850,11 +850,20 @@ write_page("contact-us", simple_page(
     crumb="Contact us",
 ))
 
+from datetime import datetime
+
+
+def fmt_date(iso):
+    return datetime.strptime(iso, "%Y-%m-%d").strftime("%d %b %Y").lstrip("0")
+
+
+SORTED_BLOGS = sorted(PG.BLOGS, key=lambda b: b["date"], reverse=True)
+
 blog_hub = band(
     '<div class="scards">'
     + "".join(
-        f'<article class="scard"><div><p class="meta">Guide · {b["minutes"]} min read</p><h3><a href="{url_for(b["slug"], 1)}">{esc(b["h1"])}</a></h3><p>{esc(b["short"])}</p><span aria-hidden="true">Read article →</span></div></article>'
-        for b in PG.BLOGS
+        f'<article class="scard"><div><p class="meta">{fmt_date(b["date"])} · {b["minutes"]} min read</p><h3><a href="{url_for(b["slug"], 1)}">{esc(b["h1"])}</a></h3><p>{esc(b["short"])}</p><span aria-hidden="true">Read article →</span></div></article>'
+        for b in SORTED_BLOGS
     )
     + "</div>"
 )
@@ -868,13 +877,13 @@ write_page("madavi-infra-blog", simple_page(
     crumb="Blog",
 ))
 
-for b in PG.BLOGS:
+for b in SORTED_BLOGS:
     secs = "".join(f"<h2>{esc(h)}</h2>{fill(t, 1)}" for h, t in b["sections"])
     b_body = band(
-        f'<article class="prose"><p class="meta">By Madavi Infra · Updated {PG.UPDATED} · {b["minutes"]} min read</p>{secs}'
+        f'<article class="prose"><p class="meta">By Madavi Infra · Posted {fmt_date(b["date"])} · {b["minutes"]} min read</p>{secs}'
         f'<div class="ctabox"><h2>Planning a project?</h2><p>Talk to our engineering team about your site scope and BOQ.</p><a class="btn btn-red" href="#contact">Request a quote</a></div></article>'
     )
-    art = {"@type": "Article", "headline": b["h1"], "description": b["meta"], "author": {"@id": SITE + "#business"}, "publisher": {"@id": SITE + "#business"}, "dateModified": str(date.today()), "mainEntityOfPage": SITE + b["slug"] + "/", "image": SITE + "img/og-image.jpg"}
+    art = {"@type": "Article", "headline": b["h1"], "description": b["meta"], "author": {"@id": SITE + "#business"}, "publisher": {"@id": SITE + "#business"}, "datePublished": b["date"], "dateModified": b["date"], "mainEntityOfPage": SITE + b["slug"] + "/", "image": SITE + "img/og-image.jpg"}
     write_page(b["slug"], simple_page(b["slug"], b["title"], b["meta"], b["h1"], b["short"], b_body, crumb=b["h1"], ld_extra=[art], mid=("Blog", "madavi-infra-blog")))
 
 privacy_body = band(

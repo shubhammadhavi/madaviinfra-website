@@ -68,6 +68,7 @@ PROJECTS = [
 BLOGS = [
     dict(
         slug="when-to-use-a-boom-lift-in-navi-mumbai",
+        date="2026-11-18",
         title="When to Use a Boom Lift in Navi Mumbai Industrial Sites | Madavi Infra",
         meta="When a truck-mounted boom lift is faster and safer than scaffolding for factory maintenance, painting, shed repairs, and electrical work in Navi Mumbai.",
         h1="When to use a boom lift on industrial sites in Navi Mumbai",
@@ -81,6 +82,7 @@ BLOGS = [
     ),
     dict(
         slug="civil-contractor-in-navi-mumbai-for-industrial-projects",
+        date="2026-11-21",
         title="How to Choose a Civil Contractor in Navi Mumbai for Industrial Projects | Madavi Infra",
         meta="Key checklist for selecting an industrial civil contractor in Navi Mumbai & MIDC Taloja: PSU experience, safety compliance, plant & machinery, and single-window execution.",
         h1="Choosing a civil contractor in Navi Mumbai for industrial projects",
@@ -94,6 +96,7 @@ BLOGS = [
     ),
     dict(
         slug="warehouse-industrial-shed-design-key-factors-every-business-in-navi-mumbai-should-know",
+        date="2026-11-24",
         title="Warehouse & Industrial Shed Design: Key Factors in Navi Mumbai | Madavi Infra",
         meta="Key design and civil factors for warehouse and PEB industrial sheds in Navi Mumbai: floor load capacity, clear height, drainage, and ventilation.",
         h1="Warehouse & industrial shed design: key factors to plan",
@@ -107,6 +110,7 @@ BLOGS = [
     ),
     dict(
         slug="from-ground-to-greatness-how-madavi-infra-executes-quality-plot-development-in-navi-mumbai",
+        date="2026-11-27",
         title="How Quality Plot Development Is Executed in Navi Mumbai | Madavi Infra",
         meta="Step-by-step industrial plot development in MIDC Navi Mumbai: surveying, jungle clearing, layered murum filling, compaction, and compound walls.",
         h1="How quality plot development is executed in Navi Mumbai",
@@ -120,6 +124,7 @@ BLOGS = [
     ),
     dict(
         slug="sustainable-infrastructure-in-navi-mumbai",
+        date="2026-11-30",
         title="Durable & Sustainable Industrial Infrastructure in Navi Mumbai | Madavi Infra",
         meta="Building longer-lasting industrial roads, rainwater harvesting, daylighted PEB sheds, and waterproofed buildings in Navi Mumbai.",
         h1="Building durable, low-maintenance industrial infrastructure",
@@ -132,6 +137,7 @@ BLOGS = [
     ),
     dict(
         slug="professional-civil-contractors-navi-mumbai",
+        date="2026-12-02",
         title="What to Expect from Professional Civil Contractors in Navi Mumbai | Madavi Infra",
         meta="How professional civil contractors in Navi Mumbai manage BOQ transparency, timelines, quality checks, and site safety.",
         h1="Working with professional civil contractors in Navi Mumbai",
@@ -144,6 +150,7 @@ BLOGS = [
     ),
     dict(
         slug="rcc-vs-bitumen-vs-paver-block-industrial-roads",
+        date="2026-12-04",
         title="RCC Road vs Bitumen Road vs 80mm Paver Blocks for Industrial Yards | Madavi Infra",
         meta="Compare RCC concrete roads, bitumen asphalt roads, and 80mm/100mm interlocking paver blocks for MIDC factories, container yards, and petrol pumps.",
         h1="RCC road vs. bitumen road vs. 80mm paver blocks for industrial yards",
@@ -157,6 +164,7 @@ BLOGS = [
     ),
     dict(
         slug="peb-shed-vs-conventional-steel-structure",
+        date="2026-12-05",
         title="PEB Shed vs Conventional Steel Structure for Warehouses | Madavi Infra",
         meta="PEB (Pre-Engineered Building) vs conventional structural steel sheds for factories and warehouses in Navi Mumbai: cost, speed, span, and crane suitability.",
         h1="PEB shed vs. conventional steel structure: what fits your warehouse?",
@@ -170,6 +178,7 @@ BLOGS = [
     ),
     dict(
         slug="petrol-pump-civil-construction-checklist",
+        date="2026-12-06",
         title="Civil Construction Checklist for New Petrol Pumps (IOCL / BPCL / HPCL) | Madavi Infra",
         meta="Key civil works for retail fuel stations: underground tank pits, anti-buoyancy slabs, canopy pedestals, forecourt paving, and oil-water separators.",
         h1="Civil construction checklist for new petrol pumps",
@@ -183,6 +192,7 @@ BLOGS = [
     ),
     dict(
         slug="midc-plot-development-leveling-compound-wall-guide",
+        date="2026-12-07",
         title="MIDC Plot Development: Leveling, Compound Wall & Drainage Guide | Madavi Infra",
         meta="Practical checklist for developing raw MIDC industrial plots in Navi Mumbai & Raigad: formation levels, murum compaction, retaining walls, and storm drains.",
         h1="MIDC plot development: leveling, compound walls & drainage",
@@ -196,6 +206,7 @@ BLOGS = [
     ),
     dict(
         slug="industrial-flooring-vdf-trimix-vs-laser-screed",
+        date="2026-12-08",
         title="VDF Trimix Flooring vs Laser Screed Flooring for Warehouses | Madavi Infra",
         meta="Compare Vacuum Dewatered Flooring (VDF / Trimix) and laser screed industrial concrete floors for MIDC warehouses and logistics sheds.",
         h1="VDF Trimix vs. laser screed flooring for warehouses",
@@ -209,6 +220,7 @@ BLOGS = [
     ),
     dict(
         slug="structural-steel-fabrication-erection-quality-checks",
+        date="2026-12-09",
         title="Structural Steel & PEB Erection Quality Checklist | Madavi Infra",
         meta="Essential quality checks for industrial structural steel fabrication and PEB erection: anchor bolts, weld NDT, primer DFT, and plumbness.",
         h1="Structural steel & PEB erection quality checklist",
@@ -222,6 +234,7 @@ BLOGS = [
     ),
     dict(
         slug="monsoon-waterproofing-industrial-roofs-terraces",
+        date="2026-12-10",
         title="Monsoon Waterproofing for Industrial Roofs & RCC Terraces | Madavi Infra",
         meta="Preventing leaks in Navi Mumbai & Raigad factories: brickbat coba, elastomeric coatings, PU injection grouting, and metal roof flashing.",
         h1="Monsoon waterproofing for industrial roofs & RCC terraces",
@@ -235,6 +248,7 @@ BLOGS = [
     ),
     dict(
         slug="industrial-pipe-rack-fabrication-alignment-guide",
+        date="2026-12-11",
         title="Industrial Pipe Rack & Pipeline Support Fabrication Guide | Madavi Infra",
         meta="Design and site fabrication considerations for industrial pipe racks, shoe supports, anchor points, and expansion loops in chemical plants.",
         h1="Industrial pipe rack & pipeline support fabrication guide",
@@ -247,6 +261,7 @@ BLOGS = [
     ),
     dict(
         slug="boom-lift-vs-scaffolding-industrial-maintenance",
+        date="2026-12-12",
         title="Truck-Mounted Boom Lift vs Scaffolding for Factory Maintenance | Madavi Infra",
         meta="Compare truck-mounted boom lift rental against tubular scaffolding for high-bay lighting, roof repairs, and facade painting in Navi Mumbai.",
         h1="Boom lift vs. scaffolding for factory & warehouse maintenance",
@@ -259,6 +274,7 @@ BLOGS = [
     ),
     dict(
         slug="swimming-pool-civil-waterproofing-construction-steps",
+        date="2026-12-13",
         title="RCC Swimming Pool Civil Construction & Waterproofing Steps | Madavi Infra",
         meta="Step-by-step civil construction for residential, bungalow, and club swimming pools: RCC shell, waterstops, hydro-testing, and tiling.",
         h1="RCC swimming pool civil construction & waterproofing steps",
